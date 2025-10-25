@@ -1,14 +1,18 @@
 package com.reddit.clone.controller;
 
 import com.reddit.clone.dto.PostDto;
+import com.reddit.clone.dto.VoteDto;
 import com.reddit.clone.entity.Post;
 import com.reddit.clone.mapper.PostMapper;
 import com.reddit.clone.service.CommunityService;
 import com.reddit.clone.service.PostService;
+import com.reddit.clone.service.VoteService;
+import com.reddit.clone.service.auth.AuthService;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,6 +26,8 @@ public class HomeController {
     private final PostService postService;
     private final CommunityService communityService;
     private final PostMapper postMapper;
+    private final AuthService authService;
+    private final VoteService voteService;
 
 //    @GetMapping("/")
 @GetMapping({"/", "/home"})
@@ -31,13 +37,22 @@ public class HomeController {
             @RequestParam(defaultValue = "hot") String sort,
             Model model) {
 
-        Pageable pageable = PageRequest.of(page, size);
-        var posts = sort.equals("new") ?
-                postService.getNewPosts(pageable) :
-                postService.getHotPosts(pageable);
-    System.out.println("HomeController: Retrieved " + posts.getNumberOfElements() + " posts for page " + page + " sorted by " + sort);
+    Pageable pageable = PageRequest.of(page, size);
+    var posts = sort.equals("new") ?
+            postService.getNewPosts(pageable) :
+            postService.getHotPosts(pageable);
 
-        var communities = communityService.getAllCommunities(PageRequest.of(0, 5));
+    var communities = communityService.getAllCommunities(PageRequest.of(0, 5));
+//        var currentUser = authService.getCurrentUser(); //in the voteService getuservoteforpost method it is fetching so i think no need here
+
+    posts.forEach(post -> {
+        VoteDto userVote = voteService.getUserVoteForPost(post.getId());
+        if (userVote != null) {
+            post.setVoteStatus(userVote.getVoteType().name());
+        } else {
+            post.setVoteStatus(null); // User hasn't voted
+        }
+    });
 
         model.addAttribute("posts", posts);
         model.addAttribute("communities", communities);

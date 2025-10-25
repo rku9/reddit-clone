@@ -39,8 +39,6 @@ public class PostService {
     private final PostMapper postMapper;
     private final CloudinaryService cloudinaryService;
     private final PostFileRepository postFileRepository;
-   // private final PostSearchRepository postSearchRepository;
-    // private final AuthService authService; // Will be added later
     private final AuthService authService;
 
 
