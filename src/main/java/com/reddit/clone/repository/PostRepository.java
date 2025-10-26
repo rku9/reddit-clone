@@ -1,5 +1,6 @@
 package com.reddit.clone.repository;
 
+import com.reddit.clone.dto.PostDto;
 import com.reddit.clone.entity.Community;
 import com.reddit.clone.entity.Post;
 import com.reddit.clone.entity.User;
