@@ -117,6 +117,14 @@ public String createPost(
     public String viewPost(@PathVariable Long id, Model model) {
         PostDto post = postService.getPostById(id);
         List<Comment> comments = commentService.getCommentsByPost(id);
+
+        VoteDto userVote = voteService.getUserVoteForPost(post.getId());
+        if (userVote != null) {
+            post.setVoteStatus(userVote.getVoteType().name());
+        } else {
+            post.setVoteStatus(null); // User hasn't voted
+        }
+
         model.addAttribute("post", post);
         model.addAttribute("comments", comments);
         model.addAttribute("commentDto", new CommentDto());
