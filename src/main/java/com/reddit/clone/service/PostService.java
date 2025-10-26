@@ -127,6 +127,10 @@ public class PostService {
         return postRepository.findByTitleContainingIgnoreCaseOrContentContainingIgnoreCase(text, text, pageable);
     }
 
+    public Page<Post> searchPostsByAll(String keyword, Pageable pageable) {
+        Page<Post> posts = postRepository.searchByTitleContentOrCommunity(keyword, pageable);
+        return posts;
+    }
 
     // Add this method to get existing files
     @Transactional(readOnly = true)

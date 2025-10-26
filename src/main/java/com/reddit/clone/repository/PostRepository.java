@@ -59,6 +59,11 @@ public interface PostRepository extends JpaRepository<Post, Long> {
 """)
     Page<Post> findPopularPosts(Pageable pageable);
 
+    @Query("SELECT p FROM Post p LEFT JOIN p.community c " +
+            "WHERE LOWER(p.title) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
+            "OR LOWER(p.content) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
+            "OR LOWER(c.name) LIKE LOWER(CONCAT('%', :keyword, '%'))")
+    Page<Post> searchByTitleContentOrCommunity(@Param("keyword") String keyword, Pageable pageable);
 
 
 }

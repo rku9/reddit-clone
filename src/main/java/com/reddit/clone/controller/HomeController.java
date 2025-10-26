@@ -72,7 +72,7 @@ public class HomeController {
         Pageable pageable = PageRequest.of(page, size);
 
         // 1. Get the raw Post entities from the database
-        Page<Post> postEntities = postService.searchPosts(query, pageable);
+        Page<Post> postEntities = postService.searchPostsByAll(query, pageable);
 
         // 2. CRITICAL FIX: Map the Page<Post> to a Page<PostDto>
         Page<PostDto> postDtos = postEntities.map(postMapper::mapEntityToDto);
