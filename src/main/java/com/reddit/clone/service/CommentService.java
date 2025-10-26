@@ -122,16 +122,6 @@ public class CommentService {
                 });
     }
 
-    @Transactional(readOnly = true)
-    public List<Comment> getChildCommentsRecursive(Long id) {
-        List<Comment> children = commentRepository.findByParentCommentId(id);
-        for (Comment child : children) {
-            List<Comment> subReplies = getChildCommentsRecursive(child.getId());
-            child.setReplies(subReplies);
-        }
-        return children;
-    }
-
     public Comment getCommentById(Long id){
         return commentRepository.findById(id).orElseThrow(()->
                 new RuntimeException("Comment not found!"));

@@ -62,13 +62,6 @@ public class CommunityService {
         return communityMapper.mapEntityToDto(community);
     }
 
-    @Transactional(readOnly = true)
-    public CommunityDto getCommunityByName(String name) {
-        Community community = communityRepository.findByName(name)
-                .orElseThrow(() -> new CommunityNotFoundException("Community not found with name: " + name));
-        return communityMapper.mapEntityToDto(community);
-    }
-
     public CommunityDto updateCommunity(Long id, CommunityDto communityDto) {
         Community community = communityRepository.findById(id)
                 .orElseThrow(() -> new CommunityNotFoundException("Community not found with ID: " + id));

@@ -95,20 +95,6 @@ public class PostService {
     }
 
     @Transactional(readOnly = true)
-    public List<PostDto> getAllPosts() {
-        return postRepository.findAll()
-                .stream()
-                .map(postMapper::mapEntityToDto)
-                .toList();
-    }
-
-    @Transactional(readOnly = true)
-    public Page<PostDto> getAllPosts(Pageable pageable) {
-        return postRepository.findAll(pageable)
-                .map(postMapper::mapEntityToDto);
-    }
-
-    @Transactional(readOnly = true)
     public Page<PostDto> getPostsByCommunity(Long communityId, Pageable pageable) {
         Community community = communityRepository.findById(communityId)
                 .orElseThrow(() -> new CommunityNotFoundException("Community not found with ID: " + communityId));
@@ -127,19 +113,6 @@ public class PostService {
     public Page<PostDto> getNewPosts(Pageable pageable) {
         return postRepository.findNewPosts(pageable)
                 .map(postMapper::mapEntityToDto);
-    }
-
-    public PostDto updatePost(Long id, PostDto postDto) {
-        Post post = postRepository.findById(id)
-                .orElseThrow(() -> new PostNotFoundException("Post not found with ID: " + id));
-
-        post.setTitle(postDto.getTitle());
-        post.setContent(postDto.getContent());
-        post.setImageUrl(postDto.getImageUrl());
-        post.setPostType(postDto.getPostType());
-
-        Post updatedPost = postRepository.save(post);
-        return postMapper.mapEntityToDto(updatedPost);
     }
 
     public void deletePost(Long id) {

@@ -117,10 +117,6 @@ public String createPost(
     public String viewPost(@PathVariable Long id, Model model) {
         PostDto post = postService.getPostById(id);
         List<Comment> comments = commentService.getCommentsByPost(id);
-        for (Comment comment : comments) {
-            List<Comment> replies = commentService.getChildCommentsRecursive(comment.getId());
-            comment.setReplies(replies);
-        }
         model.addAttribute("post", post);
         model.addAttribute("comments", comments);
         model.addAttribute("commentDto", new CommentDto());
