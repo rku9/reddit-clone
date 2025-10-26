@@ -14,6 +14,8 @@ import com.reddit.clone.repository.VoteRepository;
 import com.reddit.clone.service.auth.AuthService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.Optional;
@@ -30,6 +32,7 @@ public class VoteService {
     private final VoteMapper voteMapper;
     private final AuthService authService;
 
+    @CacheEvict(value = {"userVoteCache", "postCache", "postFilesCache", "communityPostsCache", "hotPostsCache", "newPostsCache"}, allEntries = true)
     public void vote(VoteDto voteDto) {
         Post post = postRepository.findById(voteDto.getPostId())
                 .orElseThrow(() -> new PostNotFoundException(
@@ -69,6 +72,7 @@ public class VoteService {
         }
     }
 
+    @Cacheable(value = "userVoteCache", key = "#postId + '-' + T(org.springframework.security.core.context.SecurityContextHolder).getContext().getAuthentication().getName()")
     @Transactional(readOnly = true)
     public VoteDto getUserVoteForPost(Long postId) {
         Post post = postRepository.findById(postId)
@@ -82,6 +86,9 @@ public class VoteService {
         return vote.map(voteMapper::mapEntityToDto).orElse(null);
     }
 
+
+    // There is some Issue here with the chache
+    @CacheEvict(value = {"postCache", "postFilesCache", "communityPostsCache", "hotPostsCache", "newPostsCache"}, allEntries = true)
     private void updatePostVoteCount(Post post, VoteType voteType, boolean isRemoval) {
         int currentCount = post.getVoteCount();
 
@@ -94,6 +101,7 @@ public class VoteService {
         postRepository.save(post);
     }
 
+    @CacheEvict(value = {"postCache", "postFilesCache", "communityPostsCache", "hotPostsCache", "newPostsCache"}, allEntries = true)
     private void updatePostVoteCountOnChange(Post post, VoteType oldType, VoteType newType) {
         int currentCount = post.getVoteCount();
 

@@ -13,8 +13,8 @@ public class UserProfileService {
         this.userProfileRepository = userProfileRepository;
     }
 
-    public UserProfile saveUserProfile(UserProfile userProfile) {
-        return userProfileRepository.save(userProfile);
+    public void saveUserProfile(UserProfile userProfile) {
+        userProfileRepository.save(userProfile);
     }
 
 }

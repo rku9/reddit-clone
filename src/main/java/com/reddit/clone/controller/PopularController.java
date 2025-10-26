@@ -27,7 +27,6 @@ public class PopularController {
     private final VoteService voteService;
 
 
-
     @GetMapping("/popular")
     public String getPopularPosts(@RequestParam(defaultValue = "0") int page,
                                   @RequestParam(defaultValue = "10") int size,

@@ -13,6 +13,8 @@ import com.reddit.clone.repository.UserRepository;
 import com.reddit.clone.service.auth.AuthService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,6 +35,7 @@ public class CommentService {
     private final CommentMapper commentMapper;
     private final AuthService authService;
 
+    @CacheEvict(value = {"commentsByPostCache", "commentsByUserCache", "commentCache"}, allEntries = true)
     public Comment save(CommentDto givenComment) {
         Post post = postRepository.findById(givenComment.getPostId())
                 .orElseThrow(() -> new PostNotFoundException(
@@ -69,10 +72,12 @@ public class CommentService {
         return savedComment;
     }
 
+    @Cacheable(value = "commentsByParentComment", key = "#id")
     public List<Comment> getCommentsByParentCommentId(Long id){
         return commentRepository.findByParentCommentId(id);
     }
 
+    @Cacheable(value = "commentsByPostCache", key = "#postId")
     @Transactional(readOnly = true)
     public List<Comment> getCommentsByPost(Long postId) {
         Post post = postRepository.findById(postId)
@@ -82,6 +87,7 @@ public class CommentService {
         return new ArrayList<>(commentRepository.findByPostOrderByCreatedDateAsc(post));
     }
 
+    @Cacheable(value = "commentsByUserCache", key = "#username")
     @Transactional(readOnly = true)
     public List<Comment> getCommentsByUser(String username) {
         User user = userRepository.findByUsername(username)
@@ -91,6 +97,7 @@ public class CommentService {
         return commentRepository.findByUser(user);
     }
 
+    @Cacheable(value = "commentsByPostCache", key = "#postId")
     @Transactional(readOnly = true)
     public Long getCommentCountByPost(Long postId) {
         Post post = postRepository.findById(postId)
@@ -100,6 +107,7 @@ public class CommentService {
         return commentRepository.countByPost(post);
     }
 
+    @CacheEvict(value = {"commentsByPostCache", "commentsByUserCache", "commentCache"}, allEntries = true)
     public void deleteComment(Long id) {
         if (!commentRepository.existsById(id)) {
             throw new RedditCloneException("Comment not found with ID: " + id);
@@ -122,11 +130,13 @@ public class CommentService {
                 });
     }
 
+    @Cacheable(value = "commentCache", key = "#id")
     public Comment getCommentById(Long id){
         return commentRepository.findById(id).orElseThrow(()->
                 new RuntimeException("Comment not found!"));
     }
 
+    @CacheEvict(value = {"commentsByPostCache", "commentsByUserCache", "commentCache"}, allEntries = true)
     public Comment updateComment(Long id, CommentDto commentDto) {
         Comment comment = commentRepository.findById(id).
                 orElseThrow(()-> new RuntimeException("Comment not found"));

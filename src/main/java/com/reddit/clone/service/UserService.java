@@ -6,6 +6,7 @@ import com.reddit.clone.entity.UserProfile;
 import com.reddit.clone.exception.RedditCloneException;
 import com.reddit.clone.mapper.UserMapper;
 import com.reddit.clone.repository.UserRepository;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -77,6 +78,7 @@ public class UserService {
     }
 
     // We have to this in the mappper , Modify Later
+    @Cacheable(value = "userCache", key = "#username")
     public UserViewDto getUserView(String username) {
         User user = userRepository.findByUsernameWithProfile(username)
                 .orElseThrow(() -> new RedditCloneException("User not found: " + username));

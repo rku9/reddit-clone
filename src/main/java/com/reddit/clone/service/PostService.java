@@ -15,6 +15,8 @@ import com.reddit.clone.repository.PostFileRepository;
 import com.reddit.clone.repository.PostRepository;
 //import com.reddit.clone.repository.PostSearchRepository;
 import com.reddit.clone.service.auth.AuthService;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -22,6 +24,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -42,6 +45,7 @@ public class PostService {
     private final AuthService authService;
 
 
+    @CacheEvict(value = {"postCache", "postFilesCache", "communityPostsCache", "hotPostsCache", "newPostsCache"}, allEntries = true)
     public PostDto savePostWithFiles(PostDto postDto, MultipartFile[] files) {
         System.out.println("inside savepostWithfiles method");
         log.info("Saving post: {}", postDto);
@@ -86,7 +90,7 @@ public class PostService {
         }
     }
 
-
+    @Cacheable(value = "postCache", key = "#id")
     @Transactional(readOnly = true)
     public PostDto getPostById(Long id) {
         Post post = postRepository.findById(id)
@@ -94,6 +98,7 @@ public class PostService {
         return postMapper.mapEntityToDto(post);
     }
 
+    @Cacheable(value = "communityPostsCache", key = "#communityId + '-' + #pageable.pageNumber + '-' + #pageable.pageSize")
     @Transactional(readOnly = true)
     public Page<PostDto> getPostsByCommunity(Long communityId, Pageable pageable) {
         Community community = communityRepository.findById(communityId)
@@ -103,18 +108,21 @@ public class PostService {
                 .map(postMapper::mapEntityToDto);
     }
 
+    @Cacheable(value = "hotPostsCache", key = "#pageable.pageNumber + '-' + #pageable.pageSize")
     @Transactional(readOnly = true)
     public Page<PostDto> getHotPosts(Pageable pageable) {
         return postRepository.findHotPosts(pageable)
                 .map(postMapper::mapEntityToDto);
     }
 
+    @Cacheable(value = "newPostsCache", key = "#pageable.pageNumber + '-' + #pageable.pageSize")
     @Transactional(readOnly = true)
     public Page<PostDto> getNewPosts(Pageable pageable) {
         return postRepository.findNewPosts(pageable)
                 .map(postMapper::mapEntityToDto);
     }
 
+    @CacheEvict(value = "postCache", key = "#id")
     public void deletePost(Long id) {
         if (!postRepository.existsById(id)) {
             throw new PostNotFoundException("Post not found with ID: " + id);
@@ -123,6 +131,7 @@ public class PostService {
         log.info("Post deleted with ID: {}", id);
     }
 
+    @Cacheable(value = "searchPostsCache", key = "#text + '-' + #pageable.pageNumber + '-' + #pageable.pageSize")
     public Page<Post> searchPosts(String text, Pageable pageable) {
         return postRepository.findByTitleContainingIgnoreCaseOrContentContainingIgnoreCase(text, text, pageable);
     }
@@ -133,6 +142,7 @@ public class PostService {
     }
 
     // Add this method to get existing files
+    @Cacheable(value = "postFilesCache", key = "#postId")
     @Transactional(readOnly = true)
     public List<PostFileDto> getPostFiles(Long postId) {
         Post post = postRepository.findById(postId)
@@ -153,6 +163,7 @@ public class PostService {
     }
 
     // Update this method to handle file uploads
+    @CacheEvict(value = {"postCache", "postFilesCache", "communityPostsCache", "hotPostsCache", "newPostsCache"}, allEntries = true)
     public PostDto updatePostWithFiles(Long id, PostDto postDto, MultipartFile[] files, List<Long> deleteFileIds) {
         Post post = postRepository.findById(id)
                 .orElseThrow(() -> new PostNotFoundException("Post not found with ID: " + id));
@@ -204,7 +215,9 @@ public class PostService {
         return postMapper.mapEntityToDto(updatedPost);
     }
 
+    @Cacheable(value = "popularPostsCache", key = "#pageable.pageNumber + '-' + #pageable.pageSize")
     public Page<PostDto> findPostsByPopularity(Pageable pageable){
+        System.out.println("Fetching from findPostsByPopularity...");
         return postRepository.findPopularPosts(pageable).map(postMapper::mapEntityToDto);
     }
 
