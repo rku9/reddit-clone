@@ -227,6 +227,9 @@ public class PostService {
         return postMapper.mapEntityToDto(updatedPost);
     }
 
+    public Page<Post> findPostsByPopularity(Pageable pageable){
+        return postRepository.findPopularPosts(pageable);
+    }
 
 }
 
