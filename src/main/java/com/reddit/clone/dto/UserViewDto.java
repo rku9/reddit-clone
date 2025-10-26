@@ -17,6 +17,7 @@ public class UserViewDto {
     private Long userId;
     private String username;
     private Instant createdDate;
+    private Boolean isOwnProfile;
 
     // Profile info
     private String displayName;

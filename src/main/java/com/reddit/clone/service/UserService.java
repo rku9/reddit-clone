@@ -2,9 +2,11 @@ package com.reddit.clone.service;
 
 import com.reddit.clone.dto.UserViewDto;
 import com.reddit.clone.entity.User;
+import com.reddit.clone.entity.UserProfile;
 import com.reddit.clone.exception.RedditCloneException;
 import com.reddit.clone.mapper.UserMapper;
 import com.reddit.clone.repository.UserRepository;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -66,6 +68,10 @@ public class UserService {
         String generatedUsername = generateUniqueUsername();
         user.setUsername(generatedUsername);
 
+        UserProfile userProfile = new UserProfile();
+        userProfile.setUser(user);
+        user.setProfile(userProfile);
+
         user.setCreatedDate(Instant.now());
         return userRepository.save(user);
     }
@@ -76,6 +82,15 @@ public class UserService {
                 .orElseThrow(() -> new RedditCloneException("User not found: " + username));
 
         return userMapper.mapToUserView(user);
+    }
+
+    public User findUserByName(String username) {
+        return userRepository.findByUsername(username)
+                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+    }
+
+    public User saveUser(User user) {
+        return userRepository.save(user);
     }
 
 }

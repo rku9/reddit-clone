@@ -1,10 +1,15 @@
 package com.reddit.clone.controller;
 
 import com.reddit.clone.dto.UserDto;
+import com.reddit.clone.dto.UserProfileDto;
 import com.reddit.clone.dto.UserViewDto;
 import com.reddit.clone.entity.User;
+import com.reddit.clone.entity.UserProfile;
+import com.reddit.clone.mapper.UserProfileMapper;
+import com.reddit.clone.service.UserProfileService;
 import com.reddit.clone.service.UserService;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,9 +22,13 @@ import org.springframework.web.bind.annotation.PostMapping;
 public class UserController {
 
     private final UserService userService;
+    private final UserProfileMapper userProfileMapper;
+    private final UserProfileService userProfileService;
 
-    public UserController(UserService userService) {
+    public UserController(UserService userService, UserProfileMapper userProfileMapper, UserProfileService userProfileService) {
         this.userService = userService;
+        this.userProfileMapper = userProfileMapper;
+        this.userProfileService = userProfileService;
     }
 
     @GetMapping("/register")
@@ -39,7 +48,7 @@ public class UserController {
     @GetMapping("/user/{username}")
     public String viewUserProfile(@PathVariable String username, Model model) {
         UserViewDto userView = userService.getUserView(username);
-
+        log.debug("In the Userview Profile {}", userView.getIsOwnProfile());
         model.addAttribute("userView", userView);
         model.addAttribute("activeTab", "overview");
 
@@ -49,8 +58,6 @@ public class UserController {
     @GetMapping("/user/{username}/posts")
     public String viewUserPosts(@PathVariable String username, Model model) {
         UserViewDto userView = userService.getUserView(username);
-
-        log.debug("User posts {}", userView);
 
         model.addAttribute("userView", userView);
         model.addAttribute("activeTab", "posts");
@@ -72,8 +79,6 @@ public class UserController {
     public String viewUserUpvotePosts(@PathVariable String username, Model model) {
         UserViewDto userView = userService.getUserView(username);
 
-        log.debug("User posts {}", userView);
-
         model.addAttribute("userView", userView);
         model.addAttribute("activeTab", "upvoteposts");
 
@@ -91,6 +96,39 @@ public class UserController {
 
         return "user/view";
     }
+
+    @GetMapping("/user/{username}/edit")
+    public String showEditProfile(@PathVariable String username,
+                                  Model model) {
+
+        User user = userService.findUserByName(username);
+        UserProfile userProfile = user.getProfile();
+
+        // Write this in the UserProfile Mapper
+        UserProfileDto form = userProfileMapper.mapEntityToDto(userProfile);
+
+        model.addAttribute("username", username);
+        model.addAttribute("userUpdateForm", form);
+
+        log.debug("Form {}",form);
+
+        return "user/edit";
+    }
+
+    @PostMapping("/user/{username}/edit")
+    public String updateProfile(@PathVariable String username,
+                                @ModelAttribute("userUpdateForm") UserProfileDto form) {
+
+        User user = userService.findUserByName(username);
+        UserProfile userProfile = user.getProfile();
+        userProfile = userProfileMapper.mapDtoToEntity(form, userProfile);
+
+        userProfileService.saveUserProfile(userProfile);
+
+        return "redirect:/user/" + username;
+    }
+
+
 
 
 }

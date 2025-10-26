@@ -4,7 +4,9 @@
       xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layout/base}">
 
-<head><title th:text="'u/' + ${userView.username}">User Profile</title></head>
+<head>
+    <title th:text="'u/' + ${userView.username}">User Profile</title>
+</head>
 <body>
 <div layout:fragment="content">
     <div class="row">
@@ -13,14 +15,18 @@
             <!-- User Header -->
             <div class="card mb-3">
                 <div class="card-body">
-                    <div class="d-flex align-items-center">
-                        <img th:src="${userView.profileImageUrl}"
-                             alt="Profile"
-                             class="rounded-circle me-3"
-                             style="width: 80px; height: 80px; object-fit: cover;">
-                        <div>
-                            <h3 class="mb-1" th:text="${userView.displayName}">Display Name</h3>
-                            <p class="text-muted mb-0">u/<span th:text="${userView.username}">username</span></p>
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div class="d-flex align-items-center">
+                            <img th:src="${userView.profileImageUrl}"
+                                 alt="Profile"
+                                 class="rounded-circle me-3"
+                                 style="width: 80px; height: 80px; object-fit: cover;">
+                            <div>
+                                <h3 class="mb-1" th:text="${userView.displayName}">Display Name</h3>
+                                <p class="text-muted mb-0">
+                                    u/<span th:text="${userView.username}">username</span>
+                                </p>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -72,7 +78,6 @@
                 </li>
             </ul>
 
-
             <!-- Tab Content -->
             <div class="tab-content">
                 <!-- Overview Tab -->
@@ -97,7 +102,8 @@
                                 </h5>
                                 <p class="text-muted" th:text="${post.content}">Post content...</p>
                                 <div class="d-flex gap-3 text-muted small">
-                                    <span><i class="bi bi-arrow-up"></i> <span th:text="${post.voteCount}">0</span></span>
+                                    <span><i class="bi bi-arrow-up"></i>
+                                        <span th:text="${post.voteCount}">0</span></span>
                                     <span><i class="bi bi-chat"></i> Comments</span>
                                 </div>
                             </div>
@@ -119,9 +125,6 @@
                                     Commented on <a th:href="@{'/posts/' + ${comment.postId}}">post</a>
                                 </small>
                                 <p class="mt-2" th:text="${comment.text}">Comment text...</p>
-<!--                                <div class="d-flex gap-3 text-muted small">-->
-<!--                                    <span><i class="bi bi-arrow-up"></i> <span th:text="${comment.voteCount}">0</span></span>-->
-<!--                                </div>-->
                             </div>
                         </div>
                     </div>
@@ -147,16 +150,17 @@
                                 </h5>
                                 <p class="text-muted" th:text="${post.content}">Post content...</p>
                                 <div class="d-flex gap-3 text-muted small">
-                                    <span><i class="bi bi-arrow-up"></i> <span th:text="${post.voteCount}">0</span></span>
+                                    <span><i class="bi bi-arrow-up"></i>
+                                        <span th:text="${post.voteCount}">0</span></span>
                                     <span><i class="bi bi-chat"></i> Comments</span>
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <div th:if="${userView.posts == null or #lists.isEmpty(userView.posts)}"
+                    <div th:if="${userView.upvotedPosts == null or #lists.isEmpty(userView.upvotedPosts)}"
                          class="text-center py-5">
                         <i class="bi bi-file-post display-1 text-muted"></i>
-                        <p class="text-muted mt-3">No posts yet</p>
+                        <p class="text-muted mt-3">No upvoted posts yet</p>
                     </div>
                 </div>
 
@@ -175,19 +179,19 @@
                                 </h5>
                                 <p class="text-muted" th:text="${post.content}">Post content...</p>
                                 <div class="d-flex gap-3 text-muted small">
-                                    <span><i class="bi bi-arrow-up"></i> <span th:text="${post.voteCount}">0</span></span>
+                                    <span><i class="bi bi-arrow-up"></i>
+                                        <span th:text="${post.voteCount}">0</span></span>
                                     <span><i class="bi bi-chat"></i> Comments</span>
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <div th:if="${userView.posts == null or #lists.isEmpty(userView.posts)}"
+                    <div th:if="${userView.downvotedPosts == null or #lists.isEmpty(userView.downvotedPosts)}"
                          class="text-center py-5">
                         <i class="bi bi-file-post display-1 text-muted"></i>
-                        <p class="text-muted mt-3">No posts yet</p>
+                        <p class="text-muted mt-3">No downvoted posts yet</p>
                     </div>
                 </div>
-
             </div>
         </div>
 
@@ -248,7 +252,10 @@
                     <div class="d-flex align-items-center mb-2">
                         <i class="bi bi-cake2 text-primary me-2"></i>
                         <small class="text-muted">
-                            Cake day: <strong th:text="${#temporals.format(userView.createdDate, 'MMM dd, yyyy')}">Jan 1, 2024</strong>
+                            Cake day:
+                            <strong th:text="${#temporals.format(userView.createdDate, 'MMM dd, yyyy')}">
+                                Jan 1, 2024
+                            </strong>
                         </small>
                     </div>
 
@@ -262,12 +269,9 @@
                     <div th:if="${userView.website != null}" class="d-flex align-items-center mb-2">
                         <i class="bi bi-link-45deg text-primary me-2"></i>
                         <small>
-                            <a th:href="${userView.website}"
-                               target="_blank"
+                            <a th:href="${userView.website}" target="_blank"
                                class="text-decoration-none"
-                               th:text="${userView.website}">
-                                website.com
-                            </a>
+                               th:text="${userView.website}">website.com</a>
                         </small>
                     </div>
 
@@ -299,11 +303,19 @@
                         <button class="btn btn-outline-secondary btn-sm">
                             <i class="bi bi-three-dots"></i> More Options
                         </button>
+
+                        <!-- ✅ Only one Edit Profile button (visible only for owner) -->
+                        <div th:if="${userView.getIsOwnProfile}">
+                            <a th:href="@{'/user/' + ${userView.username} + '/edit'}"
+                               class="btn btn-outline-primary btn-sm w-100">
+                                <i class="bi bi-pencil-square"></i> Edit Profile
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Moderator Of Card (if applicable) -->
+            <!-- Moderator Of Card -->
             <div th:if="${userView.totalCommunities > 0}" class="card shadow-sm mt-3">
                 <div class="card-header">
                     <h6 class="mb-0"><i class="bi bi-shield-check"></i> Moderator of these communities</h6>

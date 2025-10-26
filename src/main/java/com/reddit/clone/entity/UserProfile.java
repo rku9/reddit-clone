@@ -39,6 +39,18 @@ public class UserProfile {
     @PrePersist
     @PreUpdate
     public void preUpdate() {
+        if (displayName == null || displayName.isBlank()) {
+            displayName = "New User";
+        }
+
+        if (profileImageUrl == null || profileImageUrl.isBlank()) {
+            profileImageUrl = "https://www.redditstatic.com/avatars/avatar_default_02_46D160.png";
+        }
+
+        if (bannerImageUrl == null || bannerImageUrl.isBlank()) {
+            bannerImageUrl = "https://40687240.fs1.hubspotusercontent-na1.net/hubfs/40687240/Reddit%20Inc/Blog/Imported_Blog_Media/sxbofyls_2021-08-25-021317_fbly.png";
+        }
+
         updatedDate = Instant.now();
     }
 }

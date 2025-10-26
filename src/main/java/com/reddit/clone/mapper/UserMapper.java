@@ -5,21 +5,26 @@ import com.reddit.clone.dto.UserViewDto;
 import com.reddit.clone.entity.User;
 import com.reddit.clone.entity.UserProfile;
 import com.reddit.clone.entity.VoteType;
+import com.reddit.clone.service.auth.AuthService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.util.Collections;
 
+@Slf4j
 @Component
 public class UserMapper {
 
     private final PostMapper postMapper;
     private final VoteMapper voteMapper;
     private final CommentMapper commentMapper;
+    private final AuthService authService;
 
-    public UserMapper(PostMapper postMapper, VoteMapper voteMapper, CommentMapper commentMapper) {
+    public UserMapper(PostMapper postMapper, VoteMapper voteMapper, CommentMapper commentMapper, AuthService authService) {
         this.postMapper = postMapper;
         this.voteMapper = voteMapper;
         this.commentMapper = commentMapper;
+        this.authService = authService;
     }
 
     public UserDto mapEntityToDto(User user) {
@@ -60,6 +65,10 @@ public class UserMapper {
 
         UserProfile profile = user.getProfile();
 
+        User loggedInUser = authService.getCurrentUser();
+
+        System.out.println(user.equals(loggedInUser));
+
         return UserViewDto.builder()
                 .userId(user.getId())
                 .username(user.getUsername())
@@ -80,6 +89,7 @@ public class UserMapper {
                 .comments(commentMapper.mapEntityToDto(user.getComments()))
                 .upvotedPosts(voteMapper.mapVoteEntityToDtoByType(user.getVotes(), VoteType.UPVOTE))
                 .downvotedPosts(voteMapper.mapVoteEntityToDtoByType(user.getVotes(),VoteType.DOWNVOTE))
+                .isOwnProfile(user.equals(loggedInUser))
                 .build();
     }
 
@@ -88,10 +98,7 @@ public class UserMapper {
         if (user.getComments() == null || user.getComments().isEmpty()) {
             return 0;
         }
-//        return user.getComments().stream()
-//                .mapToInt(comment -> comment.getVoteCount() != null ? comment.getVoteCount() : 0)
-//                .sum();
-        return 0;
+     return 0;
     }
 
     private Integer calculatePostKarma(User user) {
