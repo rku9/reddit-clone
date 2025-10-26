@@ -29,12 +29,11 @@ public class HomeController {
     private final AuthService authService;
     private final VoteService voteService;
 
-//    @GetMapping("/")
 @GetMapping({"/", "/home"})
     public String home(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "3") int size,
-            @RequestParam(defaultValue = "hot") String sort,
+            @RequestParam(defaultValue = "5") int size,
+            @RequestParam(defaultValue = "new") String sort,
             Model model) {
 
     Pageable pageable = PageRequest.of(page, size);

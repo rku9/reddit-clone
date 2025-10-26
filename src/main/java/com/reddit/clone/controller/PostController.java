@@ -8,6 +8,7 @@ import com.reddit.clone.entity.Comment;
 import com.reddit.clone.service.CommentService;
 import com.reddit.clone.service.CommunityService;
 import com.reddit.clone.service.PostService;
+import com.reddit.clone.service.VoteService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -32,6 +33,7 @@ public class PostController {
     private final PostService postService;
     private final CommentService commentService;
     private final CommunityService communityService;
+    private final VoteService voteService;
 
     @GetMapping
     public String listPosts(
@@ -41,17 +43,18 @@ public class PostController {
             Model model) {
 
         Pageable pageable = PageRequest.of(page, size);
-        Page<PostDto> posts;
+        var posts = sort.equals("new") ?
+                postService.getNewPosts(pageable) :
+                postService.getHotPosts(pageable);
 
-        switch (sort) {
-            case "new":
-                posts = postService.getNewPosts(pageable);
-                break;
-            case "hot":
-            default:
-                posts = postService.getHotPosts(pageable);
-                break;
-        }
+        posts.forEach(post -> {
+            VoteDto userVote = voteService.getUserVoteForPost(post.getId());
+            if (userVote != null) {
+                post.setVoteStatus(userVote.getVoteType().name());
+            } else {
+                post.setVoteStatus(null); // User hasn't voted
+            }
+        });
 
         model.addAttribute("posts", posts);
         model.addAttribute("currentPage", page);
@@ -88,15 +91,10 @@ public String createPost(
         System.out.println(postDto.getTitle());
     System.out.println(postDto.getContent());
     if (result.hasErrors()) {
-        // --- ADD THIS LOGGING ---
-        System.err.println("--- VALIDATION ERROR DETECTED ---");
         result.getAllErrors().forEach(error -> {
             System.err.println("Field: " + (error.getCodes() != null ? error.getCodes()[0] : "N/A"));
             System.err.println("Error Message: " + error.getDefaultMessage());
         });
-        System.err.println("------------------------------------");
-        // ------------------------
-
         model.addAttribute("communities", communityService.getAllCommunities());
         return "post/create";
     }

@@ -8,6 +8,15 @@
 </head>
 <body>
 <div layout:fragment="content" class="container py-4">
+    <form id="sortForm" method="get">
+        <label for="sort">Sort by:</label>
+        <select id="sort" name="sort" onchange="document.getElementById('sortForm').submit()">
+            <option value="new" th:selected="${sort == 'new'}">New</option>
+            <option value="hot" th:selected="${sort == 'hot'}">Hot</option>
+        </select>
+        <input type="hidden" name="page" th:value="${currentPage}" />
+    </form>
+
 
     <div class="reddit-feed">
         <div th:fragment="posts(posts)">
