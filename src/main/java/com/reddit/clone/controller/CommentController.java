@@ -46,8 +46,6 @@ public class CommentController {
         return "redirect:/posts/" + updatedComment.getPost().getId();
     }
 
-
-
     // AJAX endpoint for getting comments
     @GetMapping("/api/posts/{postId}/comments")
     public ResponseEntity<?> getCommentsByPost(@PathVariable Long postId) {

@@ -3,6 +3,7 @@ package com.reddit.clone.controller;
 import com.reddit.clone.dto.CommunityDto;
 import com.reddit.clone.service.CommunityService;
 import com.reddit.clone.service.PostService;
+import com.reddit.clone.service.auth.AuthService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -24,6 +25,7 @@ public class CommunityController {
 
     private final CommunityService communityService;
     private final PostService postService;
+    private final AuthService authService;
 
     @GetMapping
     public String listCommunities(
@@ -150,5 +152,18 @@ public class CommunityController {
             redirectAttributes.addFlashAttribute("error", "Failed to delete community: " + e.getMessage());
         }
         return "redirect:/communities";
+    }
+
+    @GetMapping("/{id}/join")
+    public String showJoinCommunities(@PathVariable Long id, Model model) {
+        try {
+            CommunityDto community = communityService.getCommunityById(id);
+            var user = authService.getCurrentUser();
+
+            model.addAttribute("communityDto", community);
+            return "community/list";
+        } catch (Exception e) {
+            return "redirect:/communities?error=Community not found";
+        }
     }
 }
