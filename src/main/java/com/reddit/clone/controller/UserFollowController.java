@@ -37,22 +37,19 @@ public class UserFollowController {
 
     @GetMapping("/{username}/unfollow")
     public String unfollowUser(@PathVariable String username, RedirectAttributes redirectAttributes) {
-        try {
-            User loggedInUser = authService.getCurrentUser();
-            User targetUser = userService.findByUsername(username);
+        User loggedInUser = authService.getCurrentUser();
+        User targetUser = userService.findByUsername(username);
 
-            if (loggedInUser == null) {
-                redirectAttributes.addFlashAttribute("error", "You must be logged in to unfollow users");
-                return "redirect:/login";
-            }
-
-            userService.unfollowUser(loggedInUser, targetUser);
-            redirectAttributes.addFlashAttribute("success", "You have unfollowed " + username);
-
-        } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("error", "Failed to unfollow user: " + e.getMessage());
+        if (loggedInUser == null) {
+            redirectAttributes.addFlashAttribute("error", "You must be logged in to unfollow users");
+            return "redirect:/login";
         }
+
+        userService.unfollowUser(loggedInUser, targetUser);
+        redirectAttributes.addFlashAttribute("success", "You have unfollowed " + username);
 
         return "redirect:/user/" + username;
     }
+
+
 }
