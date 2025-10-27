@@ -36,6 +36,7 @@ public class HomeController {
             @RequestParam(defaultValue = "new") String sort,
             Model model) {
 
+    var currentUser = authService.getCurrentUser();
     Pageable pageable = PageRequest.of(page, size);
     var posts = sort.equals("new") ?
             postService.getNewPosts(pageable) :
@@ -53,7 +54,9 @@ public class HomeController {
         }
     });
 
-        model.addAttribute("posts", posts);
+
+    model.addAttribute("joinedCommunities", communityService.getCommunitiesJoinedByUser(currentUser));
+    model.addAttribute("posts", posts);
         model.addAttribute("communities", communities);
         model.addAttribute("currentPage", page);
         model.addAttribute("totalPages", posts.getTotalPages());
@@ -82,6 +85,7 @@ public class HomeController {
 
         // 3. Add the DTOs to the model
         model.addAttribute("posts", postDtos); // <--- Now it's Page<PostDto>
+        model.addAttribute("joinedCommunities", communityService.getCommunitiesJoinedByUser(authService.getCurrentUser()));
         model.addAttribute("communities", communities);
         model.addAttribute("currentPage", postDtos.getNumber());
         model.addAttribute("totalPages", postDtos.getTotalPages());

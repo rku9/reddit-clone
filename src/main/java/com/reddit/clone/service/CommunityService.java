@@ -7,6 +7,7 @@ import com.reddit.clone.exception.CommunityNotFoundException;
 import com.reddit.clone.exception.RedditCloneException;
 import com.reddit.clone.mapper.CommunityMapper;
 import com.reddit.clone.repository.CommunityRepository;
+import com.reddit.clone.repository.UserRepository;
 import com.reddit.clone.service.auth.AuthService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -17,6 +18,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @AllArgsConstructor
@@ -26,7 +28,8 @@ public class CommunityService {
 
     private final CommunityRepository communityRepository;
     private final CommunityMapper communityMapper;
-    private final AuthService authService; // Will be added later
+    private final AuthService authService;
+    private final UserRepository userRepository;
 
     @CacheEvict(value = {"communityCache", "allCommunitiesCache", "searchCommunitiesCache", "userCache"}, allEntries = true)
     public CommunityDto save(CommunityDto communityDto) {
@@ -95,4 +98,57 @@ public class CommunityService {
         return communityRepository.findByKeyword(keyword, pageable)
                 .map(communityMapper::mapEntityToDto);
     }
+
+    public void joinCommunity(Long communityId, User user) {
+        Community community = communityRepository.findById(communityId)
+                .orElseThrow(() -> new CommunityNotFoundException("Community not found"));
+
+        // Check if already joined
+        if (user.getJoinedCommunities().contains(community)) {
+            throw new RedditCloneException("Already joined this community");
+        }
+
+        user.getJoinedCommunities().add(community);
+        userRepository.save(user);
+        log.info("User {} joined community {}", user.getUsername(), community.getName());
+    }
+
+    public void leaveCommunity(Long communityId, User user) {
+        Community community = communityRepository.findById(communityId)
+                .orElseThrow(() -> new CommunityNotFoundException("Community not found"));
+
+        user.getJoinedCommunities().remove(community);
+        userRepository.save(user);
+        log.info("User {} left community {}", user.getUsername(), community.getName());
+    }
+
+    @Transactional(readOnly = true)
+    public List<CommunityDto> getCommunitiesJoinedByUser(User user) {
+        User userWithCommunities = userRepository.findByIdWithJoinedCommunities(user.getId())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        return userWithCommunities.getJoinedCommunities().stream()
+                .map(communityMapper::mapEntityToDto)
+                .collect(Collectors.toList());
+    }
+
+    @Transactional(readOnly = true)
+    public CommunityDto enrichWithUserInfo(CommunityDto dto, User user) {
+        Community community = communityRepository.findById(dto.getId())
+                .orElseThrow(() -> new CommunityNotFoundException("Community not found"));
+
+        // Check if user has joined
+        dto.setJoined(user.getJoinedCommunities().contains(community));
+
+        // Set creator info
+        dto.setCreatorUsername(community.getCreator().getUsername());
+        dto.setCreatorId(community.getCreator().getId());
+
+        // Set member count
+        dto.setMemberCount(communityRepository.countMembersByCommunityId(dto.getId()));
+
+        return dto;
+    }
+
+
 }

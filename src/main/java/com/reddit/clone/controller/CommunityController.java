@@ -1,6 +1,7 @@
 package com.reddit.clone.controller;
 
 import com.reddit.clone.dto.CommunityDto;
+import com.reddit.clone.entity.User;
 import com.reddit.clone.service.CommunityService;
 import com.reddit.clone.service.PostService;
 import com.reddit.clone.service.auth.AuthService;
@@ -93,7 +94,9 @@ public class CommunityController {
             Model model) {
 
         try {
+            var currentUser = authService.getCurrentUser();
             CommunityDto community = communityService.getCommunityById(id);
+            community = communityService.enrichWithUserInfo(community, currentUser);
 
             Pageable pageable = PageRequest.of(page, size);
             var posts = postService.getPostsByCommunity(id, pageable);
@@ -103,6 +106,7 @@ public class CommunityController {
             model.addAttribute("currentPage", page);
             model.addAttribute("totalPages", posts.getTotalPages());
             model.addAttribute("sort", sort);
+            model.addAttribute("joinedCommunities", communityService.getCommunitiesJoinedByUser(currentUser));
 
             return "community/view";
         } catch (Exception e) {
@@ -155,15 +159,28 @@ public class CommunityController {
     }
 
     @GetMapping("/{id}/join")
-    public String showJoinCommunities(@PathVariable Long id, Model model) {
+    public String joinCommunity(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         try {
-            CommunityDto community = communityService.getCommunityById(id);
-            var user = authService.getCurrentUser();
-
-            model.addAttribute("communityDto", community);
-            return "community/list";
+            User user = authService.getCurrentUser();
+            communityService.joinCommunity(id, user);
+            redirectAttributes.addFlashAttribute("success", "Successfully joined the community!");
         } catch (Exception e) {
-            return "redirect:/communities?error=Community not found";
+            log.error("Error joining community", e);
+            redirectAttributes.addFlashAttribute("error", "Error: " + e.getMessage());
         }
+        return "redirect:/communities/" + id;
+    }
+
+    @PostMapping("/{id}/leave")
+    public String leaveCommunity(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+        try {
+            User user = authService.getCurrentUser();
+            communityService.leaveCommunity(id, user);
+            redirectAttributes.addFlashAttribute("success", "Left the community");
+        } catch (Exception e) {
+            log.error("Error leaving community", e);
+            redirectAttributes.addFlashAttribute("error", "Error: " + e.getMessage());
+        }
+        return "redirect:/communities/" + id;
     }
 }

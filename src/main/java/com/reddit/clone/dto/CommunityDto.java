@@ -29,6 +29,11 @@ public class CommunityDto {
     private Instant createdDate;
 
     private String creatorUsername;
+    private Long creatorId;
 
     private Integer postCount;
+
+    private Boolean joined;
+
+    private Integer memberCount;
 }

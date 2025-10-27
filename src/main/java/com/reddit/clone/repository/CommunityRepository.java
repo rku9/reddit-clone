@@ -25,4 +25,7 @@ public interface CommunityRepository extends JpaRepository<Community, Long> {
 
     @Query("SELECT c FROM Community c ORDER BY SIZE(c.posts) DESC")
     Page<Community> findPopularCommunities(Pageable pageable);
+
+    @Query("SELECT COUNT(u) FROM User u JOIN u.joinedCommunities c WHERE c.id = :communityId")
+    int countMembersByCommunityId(@Param("communityId") Long communityId);
 }

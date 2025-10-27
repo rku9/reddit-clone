@@ -25,4 +25,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
        WHERE u.username = :username
        """)
     Optional<User> findByUsernameWithProfile(@Param("username") String username);
+
+    @Query("SELECT u FROM User u LEFT JOIN FETCH u.joinedCommunities WHERE u.id = :userId")
+    Optional<User> findByIdWithJoinedCommunities(@Param("userId") Long userId);
 }

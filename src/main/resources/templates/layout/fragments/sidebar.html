@@ -29,11 +29,14 @@
             </li>
         </ul>
         <hr class="w-100"/>
-        <div class="w-100">
-            <strong class="text-muted small">Recent</strong>
+        <div class="w-100" th:if="${joinedCommunities != null and !joinedCommunities.isEmpty()}">
+            <strong class="text-muted small">My Communities</strong>
             <ul class="nav flex-column">
-                <li th:each="comm : ${recentCommunities}">
-                    <a th:href="@{'/communities/' + ${comm.id}}" class="nav-link small" th:text="${comm.name}"></a>
+                <li th:each="comm : ${joinedCommunities}">
+                    <a th:href="@{'/communities/' + ${comm.id}}"
+                       class="nav-link small text-dark">
+                        r/<span th:text="${comm.name}">community</span>
+                    </a>
                 </li>
             </ul>
         </div>
