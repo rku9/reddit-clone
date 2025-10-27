@@ -18,6 +18,8 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.util.List;
+
 
 @Controller
 @AllArgsConstructor
@@ -28,6 +30,7 @@ public class HomeController {
     private final PostMapper postMapper;
     private final AuthService authService;
     private final VoteService voteService;
+    private final com.reddit.clone.service.NotificationService notificationService;
 
 @GetMapping({"/", "/home"})
     public String home(
@@ -53,7 +56,12 @@ public class HomeController {
             post.setVoteStatus(null); // User hasn't voted
         }
     });
-
+    if (currentUser != null) {
+        var notifications = notificationService.getNotifications(currentUser);
+        model.addAttribute("notifications", notifications);
+    } else {
+        model.addAttribute("notifications", List.of());
+    }
 
     model.addAttribute("joinedCommunities", communityService.getCommunitiesJoinedByUser(currentUser));
     model.addAttribute("posts", posts);

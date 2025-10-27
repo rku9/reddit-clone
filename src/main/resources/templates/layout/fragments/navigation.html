@@ -1,3 +1,106 @@
+<!--<!DOCTYPE html>-->
+<!--<html xmlns:th="http://www.thymeleaf.org"-->
+<!--      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">-->
+
+<!--<div th:fragment="navigation">-->
+<!--    <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom sticky-top shadow-sm py-1 px-2">-->
+<!--        <div class="container-fluid">-->
+<!--            &lt;!&ndash; Logo &ndash;&gt;-->
+<!--            <a class="navbar-brand d-flex align-items-center fw-bold" th:href="@{/}">-->
+<!--                <img src="/images/reddit-logo.png" alt="Reddit" width="32" class="me-2"> Reddit-->
+<!--            </a>-->
+
+<!--            &lt;!&ndash; Search Bar &ndash;&gt;-->
+<!--            <form class="mx-auto w-50 d-none d-lg-flex" th:action="@{/search}" method="get">-->
+<!--                <input class="form-control" name="query" type="search" placeholder="Search Reddit" aria-label="Search" style="width: 100%;">-->
+<!--            </form>-->
+
+<!--            &lt;!&ndash; Right Side Buttons &ndash;&gt;-->
+<!--            <div class="d-flex align-items-center ms-auto gap-2">-->
+
+<!--                &lt;!&ndash; Show when NOT logged in &ndash;&gt;-->
+<!--                <div sec:authorize="!isAuthenticated()" class="d-flex gap-2">-->
+<!--                    <a class="btn btn-outline-primary" th:href="@{/login}">-->
+<!--                        <i class="bi bi-box-arrow-in-right"></i> Log In-->
+<!--                    </a>-->
+<!--                    <a class="btn btn-primary" th:href="@{/register}">-->
+<!--                        <i class="bi bi-person-plus"></i> Sign Up-->
+<!--                    </a>-->
+<!--                </div>-->
+
+<!--                &lt;!&ndash; Show when logged in &ndash;&gt;-->
+<!--&lt;!&ndash;                <div sec:authorize="isAuthenticated()" class="d-flex align-items-center gap-2">&ndash;&gt;-->
+<!--&lt;!&ndash;                    &lt;!&ndash; Create Post Button &ndash;&gt;&ndash;&gt;-->
+<!--&lt;!&ndash;                    <a class="btn btn-primary" th:href="@{/posts/create}">&ndash;&gt;-->
+<!--&lt;!&ndash;                        <i class="bi bi-plus-circle"></i> Create Post&ndash;&gt;-->
+<!--&lt;!&ndash;                    </a>&ndash;&gt;-->
+
+<!--&lt;!&ndash;                    &lt;!&ndash; User Dropdown &ndash;&gt;&ndash;&gt;-->
+<!--&lt;!&ndash;                    <div class="dropdown">&ndash;&gt;-->
+<!--&lt;!&ndash;                        <button class="btn btn-light dropdown-toggle d-flex align-items-center"&ndash;&gt;-->
+<!--&lt;!&ndash;                                type="button"&ndash;&gt;-->
+<!--&lt;!&ndash;                                id="userDropdown"&ndash;&gt;-->
+<!--&lt;!&ndash;                                data-bs-toggle="dropdown"&ndash;&gt;-->
+<!--&lt;!&ndash;                                aria-expanded="false">&ndash;&gt;-->
+<!--&lt;!&ndash;                            <img src="https://www.redditstatic.com/avatars/defaults/v2/avatar_default_1.png"&ndash;&gt;-->
+<!--&lt;!&ndash;                                 alt="Avatar"&ndash;&gt;-->
+<!--&lt;!&ndash;                                 class="rounded-circle me-2"&ndash;&gt;-->
+<!--&lt;!&ndash;                                 width="32"&ndash;&gt;-->
+<!--&lt;!&ndash;                                 height="32">&ndash;&gt;-->
+<!--&lt;!&ndash;                            <span sec:authentication="name">Username</span>&ndash;&gt;-->
+<!--&lt;!&ndash;                        </button>&ndash;&gt;-->
+<!--&lt;!&ndash;                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">&ndash;&gt;-->
+<!--&lt;!&ndash;                            <li>&ndash;&gt;-->
+<!--&lt;!&ndash;                                <a class="dropdown-item" th:href="@{'/user/' + ${#authentication.name}}">&ndash;&gt;-->
+<!--&lt;!&ndash;                                    <i class="bi bi-person"></i> My Profile&ndash;&gt;-->
+<!--&lt;!&ndash;                                </a>&ndash;&gt;-->
+<!--&lt;!&ndash;                            </li>&ndash;&gt;-->
+<!--&lt;!&ndash;                            <li>&ndash;&gt;-->
+<!--&lt;!&ndash;                                <a class="dropdown-item" th:href="@{/user/settings}">&ndash;&gt;-->
+<!--&lt;!&ndash;                                    <i class="bi bi-gear"></i> Settings&ndash;&gt;-->
+<!--&lt;!&ndash;                                </a>&ndash;&gt;-->
+<!--&lt;!&ndash;                            </li>&ndash;&gt;-->
+<!--&lt;!&ndash;                            <li><hr class="dropdown-divider"></li>&ndash;&gt;-->
+<!--&lt;!&ndash;                            <li>&ndash;&gt;-->
+<!--&lt;!&ndash;                                <form th:action="@{/logout}" method="post" class="d-inline">&ndash;&gt;-->
+<!--&lt;!&ndash;                                    <button type="submit" class="dropdown-item text-danger">&ndash;&gt;-->
+<!--&lt;!&ndash;                                        <i class="bi bi-box-arrow-right"></i> Log Out&ndash;&gt;-->
+<!--&lt;!&ndash;                                    </button>&ndash;&gt;-->
+<!--&lt;!&ndash;                                </form>&ndash;&gt;-->
+<!--&lt;!&ndash;                            </li>&ndash;&gt;-->
+<!--&lt;!&ndash;                        </ul>&ndash;&gt;-->
+<!--&lt;!&ndash;                    </div>&ndash;&gt;-->
+<!--&lt;!&ndash;                </div>&ndash;&gt;-->
+<!--                <div sec:authorize="isAuthenticated()" class="d-flex align-items-center gap-2">-->
+<!--                    &lt;!&ndash; Create Post Button &ndash;&gt;-->
+<!--                    <a class="btn btn-primary" th:href="@{/posts/create}">-->
+<!--                        <i class="bi bi-plus-circle"></i> Create Post-->
+<!--                    </a>-->
+
+<!--                    &lt;!&ndash; User Profile Button &ndash;&gt;-->
+<!--                    <a class="btn btn-outline-secondary d-flex align-items-center"-->
+<!--                       th:href="@{'/user/' + ${#authentication.name}}">-->
+<!--                        <img src="https://www.redditstatic.com/avatars/defaults/v2/avatar_default_1.png"-->
+<!--                             alt="Avatar"-->
+<!--                             class="rounded-circle me-2"-->
+<!--                             width="32"-->
+<!--                             height="32">-->
+<!--                        <span sec:authentication="name">Username</span>-->
+<!--                    </a>-->
+
+<!--                    &lt;!&ndash; Logout Button &ndash;&gt;-->
+<!--                    <form th:action="@{/logout}" method="post" class="d-inline">-->
+<!--                        <button type="submit" class="btn btn-danger">Log Out</button>-->
+<!--                    </form>-->
+<!--                </div>-->
+
+<!--            </div>-->
+<!--        </div>-->
+<!--    </nav>-->
+<!--</div>-->
+
+<!--</html>-->
+
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
@@ -29,53 +132,40 @@
                 </div>
 
                 <!-- Show when logged in -->
-<!--                <div sec:authorize="isAuthenticated()" class="d-flex align-items-center gap-2">-->
-<!--                    &lt;!&ndash; Create Post Button &ndash;&gt;-->
-<!--                    <a class="btn btn-primary" th:href="@{/posts/create}">-->
-<!--                        <i class="bi bi-plus-circle"></i> Create Post-->
-<!--                    </a>-->
+                <div sec:authorize="isAuthenticated()" class="d-flex align-items-center gap-3">
 
-<!--                    &lt;!&ndash; User Dropdown &ndash;&gt;-->
-<!--                    <div class="dropdown">-->
-<!--                        <button class="btn btn-light dropdown-toggle d-flex align-items-center"-->
-<!--                                type="button"-->
-<!--                                id="userDropdown"-->
-<!--                                data-bs-toggle="dropdown"-->
-<!--                                aria-expanded="false">-->
-<!--                            <img src="https://www.redditstatic.com/avatars/defaults/v2/avatar_default_1.png"-->
-<!--                                 alt="Avatar"-->
-<!--                                 class="rounded-circle me-2"-->
-<!--                                 width="32"-->
-<!--                                 height="32">-->
-<!--                            <span sec:authentication="name">Username</span>-->
-<!--                        </button>-->
-<!--                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">-->
-<!--                            <li>-->
-<!--                                <a class="dropdown-item" th:href="@{'/user/' + ${#authentication.name}}">-->
-<!--                                    <i class="bi bi-person"></i> My Profile-->
-<!--                                </a>-->
-<!--                            </li>-->
-<!--                            <li>-->
-<!--                                <a class="dropdown-item" th:href="@{/user/settings}">-->
-<!--                                    <i class="bi bi-gear"></i> Settings-->
-<!--                                </a>-->
-<!--                            </li>-->
-<!--                            <li><hr class="dropdown-divider"></li>-->
-<!--                            <li>-->
-<!--                                <form th:action="@{/logout}" method="post" class="d-inline">-->
-<!--                                    <button type="submit" class="dropdown-item text-danger">-->
-<!--                                        <i class="bi bi-box-arrow-right"></i> Log Out-->
-<!--                                    </button>-->
-<!--                                </form>-->
-<!--                            </li>-->
-<!--                        </ul>-->
-<!--                    </div>-->
-<!--                </div>-->
-                <div sec:authorize="isAuthenticated()" class="d-flex align-items-center gap-2">
                     <!-- Create Post Button -->
                     <a class="btn btn-primary" th:href="@{/posts/create}">
                         <i class="bi bi-plus-circle"></i> Create Post
                     </a>
+
+                    <!-- Notification Bell -->
+                    <div class="dropdown">
+                        <button class="btn btn-light position-relative"
+                                type="button"
+                                id="notificationDropdown"
+                                data-bs-toggle="dropdown"
+                                aria-expanded="false"
+                                style="font-size: 1.4rem;">
+                            <i class="bi bi-bell"></i>
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                                  th:if="${notifications != null and notifications.size() > 0}"
+                                  th:text="${notifications.size()}"
+                                  style="font-size: 0.75rem; padding: 0.25em 0.4em;">
+                                0
+                            </span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end p-2" aria-labelledby="notificationDropdown" style="min-width: 300px; max-height: 400px; overflow-y: auto;">
+                            <li th:if="${notifications == null or notifications.size() == 0}" class="text-muted px-3 py-2">
+                                No new notifications
+                            </li>
+                            <li th:each="notification : ${notifications}">
+                                <a class="dropdown-item" href="#" th:text="${notification.message}" th:title="${notification.message}">
+                                    Notification message
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
 
                     <!-- User Profile Button -->
                     <a class="btn btn-outline-secondary d-flex align-items-center"
@@ -92,6 +182,7 @@
                     <form th:action="@{/logout}" method="post" class="d-inline">
                         <button type="submit" class="btn btn-danger">Log Out</button>
                     </form>
+
                 </div>
 
             </div>
