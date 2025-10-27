@@ -18,6 +18,7 @@ public class UserViewDto {
     private String username;
     private Instant createdDate;
     private Boolean isOwnProfile;
+    private Boolean isFollowing;
 
     // Profile info
     private String displayName;
@@ -33,6 +34,8 @@ public class UserViewDto {
     private Integer totalPosts;
     private Integer totalComments;
     private Integer totalCommunities;
+    private int totalFollowers;
+    private int totalFollowing;
 
     // Activity lists (for tabs)
     private List<PostDto> posts;
@@ -40,5 +43,6 @@ public class UserViewDto {
     private List<CommunityDto> communities;
     private List<PostDto> upvotedPosts;
     private List<PostDto> downvotedPosts;
-
+    private List<SimpleUserDto> followers;
+    private List<SimpleUserDto> following;
 }

@@ -86,7 +86,7 @@ public class UserService {
         return userMapper.mapToUserView(user);
     }
 
-    public User findUserByName(String username) {
+    public User findByUsername(String username) {
         return userRepository.findByUsername(username)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found"));
     }
@@ -94,5 +94,6 @@ public class UserService {
     public User saveUser(User user) {
         return userRepository.save(user);
     }
+
 
 }

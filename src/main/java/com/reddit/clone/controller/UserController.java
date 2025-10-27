@@ -9,7 +9,6 @@ import com.reddit.clone.mapper.UserProfileMapper;
 import com.reddit.clone.service.UserProfileService;
 import com.reddit.clone.service.UserService;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -101,7 +100,7 @@ public class UserController {
     public String showEditProfile(@PathVariable String username,
                                   Model model) {
 
-        User user = userService.findUserByName(username);
+        User user = userService.findByUsername(username);
         UserProfile userProfile = user.getProfile();
 
         // Write this in the UserProfile Mapper
@@ -120,7 +119,7 @@ public class UserController {
     public String updateProfile(@PathVariable String username,
                                 @ModelAttribute("userUpdateForm") UserProfileDto form) {
 
-        User user = userService.findUserByName(username);
+        User user = userService.findByUsername(username);
         UserProfile userProfile = user.getProfile() != null ? user.getProfile() : new UserProfile();
         userProfile.setUser(user);
         userProfile = userProfileMapper.mapDtoToEntity(form, userProfile);

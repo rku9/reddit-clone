@@ -23,10 +23,34 @@
                                  style="width: 80px; height: 80px; object-fit: cover;">
                             <div>
                                 <h3 class="mb-1" th:text="${userView.displayName}">Display Name</h3>
-                                <p class="text-muted mb-0">
+                                <p class="text-muted mb-1">
                                     u/<span th:text="${userView.username}">username</span>
                                 </p>
+                                <div class="d-flex gap-3">
+                                    <small>
+                                        <strong th:text="${userView.totalFollowers}">0</strong> Followers
+                                    </small>
+                                    <small>
+                                        <strong th:text="${userView.totalFollowing}">0</strong> Following
+                                    </small>
+                                </div>
                             </div>
+                        </div>
+
+                        <!-- Follow Button (only show if not the logged-in user's profile) -->
+                        <div th:if="${!userView.isOwnProfile}">
+                            <button th:if="${!userView.isFollowing}"
+                                    th:attr="data-username=${userView.username}"
+                                    class="btn btn-primary follow-btn"
+                                    onclick="followUser(this)">
+                                <i class="bi bi-person-plus"></i> Follow
+                            </button>
+                            <button th:if="${userView.isFollowing}"
+                                    th:attr="data-username=${userView.username}"
+                                    class="btn btn-outline-secondary follow-btn"
+                                    onclick="unfollowUser(this)">
+                                <i class="bi bi-person-check"></i> Following
+                            </button>
                         </div>
                     </div>
                 </div>
