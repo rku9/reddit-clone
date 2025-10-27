@@ -119,7 +119,12 @@
                                         <span th:text="${#strings.substring(comment.user.username, 0, 1).toUpperCase()}">U</span>
                                     </div>
                                     <div>
-                                        <strong th:classappend="${level > 0} ? 'small' : ''" th:text="${comment.user.username}">Username</strong>
+<!--                                        <strong th:classappend="${level > 0} ? 'small' : ''" th:text="${comment.user.username}">Username</strong>-->
+                                        <a th:href="@{/user/{username}(username=${comment.user.username})}"
+                                           class="text-decoration-none text-dark"
+                                           th:classappend="${level > 0} ? 'small' : ''">
+                                            <strong th:text="${comment.user.username}">Username</strong>
+                                        </a>
                                         <small th:text="${@timeAgoUtil.toTimeAgo(comment.createdDate)}"></small>
                                     </div>
 
