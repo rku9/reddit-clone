@@ -28,7 +28,7 @@ public class CommunityService {
     private final CommunityMapper communityMapper;
     private final AuthService authService; // Will be added later
 
-    @CacheEvict(value = {"communityCache", "allCommunitiesCache", "searchCommunitiesCache"}, allEntries = true)
+    @CacheEvict(value = {"communityCache", "allCommunitiesCache", "searchCommunitiesCache", "userCache"}, allEntries = true)
     public CommunityDto save(CommunityDto communityDto) {
         if (communityRepository.existsByName(communityDto.getName())) {
             throw new RedditCloneException("Community with name " + communityDto.getName() + " already exists");
@@ -68,7 +68,7 @@ public class CommunityService {
         return communityMapper.mapEntityToDto(community);
     }
 
-    @CacheEvict(value = {"communityCache", "allCommunitiesCache", "searchCommunitiesCache"}, allEntries = true)
+    @CacheEvict(value = {"communityCache", "allCommunitiesCache", "searchCommunitiesCache", "userCache"}, allEntries = true)
     public CommunityDto updateCommunity(Long id, CommunityDto communityDto) {
         Community community = communityRepository.findById(id)
                 .orElseThrow(() -> new CommunityNotFoundException("Community not found with ID: " + id));
@@ -80,7 +80,7 @@ public class CommunityService {
         return communityMapper.mapEntityToDto(updatedCommunity);
     }
 
-    @CacheEvict(value = {"communityCache", "allCommunitiesCache", "searchCommunitiesCache"}, allEntries = true)
+    @CacheEvict(value = {"communityCache", "allCommunitiesCache", "searchCommunitiesCache", "userCache"}, allEntries = true)
     public void deleteCommunity(Long id) {
         if (!communityRepository.existsById(id)) {
             throw new CommunityNotFoundException("Community not found with ID: " + id);

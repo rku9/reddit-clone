@@ -35,7 +35,7 @@ public class CommentService {
     private final CommentMapper commentMapper;
     private final AuthService authService;
 
-    @CacheEvict(value = {"commentsByPostCache", "commentsByUserCache", "commentCache"}, allEntries = true)
+    @CacheEvict(value = {"commentsByPostCache", "commentsByUserCache", "commentCache", "userCache"}, allEntries = true)
     public Comment save(CommentDto givenComment) {
         Post post = postRepository.findById(givenComment.getPostId())
                 .orElseThrow(() -> new PostNotFoundException(
@@ -107,7 +107,7 @@ public class CommentService {
         return commentRepository.countByPost(post);
     }
 
-    @CacheEvict(value = {"commentsByPostCache", "commentsByUserCache", "commentCache"}, allEntries = true)
+    @CacheEvict(value = {"commentsByPostCache", "commentsByUserCache", "commentCache", "userCache"}, allEntries = true)
     public void deleteComment(Long id) {
         if (!commentRepository.existsById(id)) {
             throw new RedditCloneException("Comment not found with ID: " + id);
@@ -136,7 +136,7 @@ public class CommentService {
                 new RuntimeException("Comment not found!"));
     }
 
-    @CacheEvict(value = {"commentsByPostCache", "commentsByUserCache", "commentCache"}, allEntries = true)
+    @CacheEvict(value = {"commentsByPostCache", "commentsByUserCache", "commentCache", "userCache"}, allEntries = true)
     public Comment updateComment(Long id, CommentDto commentDto) {
         Comment comment = commentRepository.findById(id).
                 orElseThrow(()-> new RuntimeException("Comment not found"));

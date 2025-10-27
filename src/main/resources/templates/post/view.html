@@ -13,9 +13,19 @@
             <div class="card mb-3">
                 <div class="card-body">
                     <h2 class="card-title mb-2" th:text="${post.title}"></h2>
+<!--                    <div class="mb-2 text-muted small">-->
+<!--                        r/<span th:text="${post.communityName}"></span> &bullet;-->
+<!--                        by <span th:text="${post.username}"></span> &bullet;-->
+<!--                        <span th:text="${#temporals.format(post.createdDate, 'MMM dd, yyyy')}"></span>-->
+<!--                    </div>-->
                     <div class="mb-2 text-muted small">
                         r/<span th:text="${post.communityName}"></span> &bullet;
-                        by <span th:text="${post.username}"></span> &bullet;
+                        by
+                        <a th:href="@{'/user/' + ${post.username}}"
+                           class="text-decoration-none text-muted fw-semibold">
+                            <span th:text="${post.username}"></span>
+                        </a>
+                        &bullet;
                         <span th:text="${#temporals.format(post.createdDate, 'MMM dd, yyyy')}"></span>
                     </div>
                     <p class="card-text" th:text="${post.content}"></p>

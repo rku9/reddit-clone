@@ -115,12 +115,14 @@ public class UserController {
         return "user/edit";
     }
 
+    // We can use put method by using the hidden http Layer, As of now keep it simple
     @PostMapping("/user/{username}/edit")
     public String updateProfile(@PathVariable String username,
                                 @ModelAttribute("userUpdateForm") UserProfileDto form) {
 
         User user = userService.findUserByName(username);
-        UserProfile userProfile = user.getProfile();
+        UserProfile userProfile = user.getProfile() != null ? user.getProfile() : new UserProfile();
+        userProfile.setUser(user);
         userProfile = userProfileMapper.mapDtoToEntity(form, userProfile);
 
         userProfileService.saveUserProfile(userProfile);
