@@ -134,6 +134,11 @@ public class CommunityService {
 
     @Transactional(readOnly = true)
     public List<CommunityDto> getCommunitiesJoinedByUser(User user) {
+
+        if (user == null) {
+            return List.of();
+        }
+
         User userWithCommunities = userRepository.findByIdWithJoinedCommunities(user.getId())
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
@@ -148,7 +153,7 @@ public class CommunityService {
                 .orElseThrow(() -> new CommunityNotFoundException("Community not found"));
 
         // Check if user has joined
-        dto.setJoined(user.getJoinedCommunities().contains(community));
+        if (user != null) dto.setJoined(user.getJoinedCommunities().contains(community));
 
         // SET CREATOR INFO WITH NULL CHECKS
         if (community.getCreator() != null) {
