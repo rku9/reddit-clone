@@ -8,14 +8,15 @@ import com.reddit.clone.entity.UserProfile;
 import com.reddit.clone.mapper.UserProfileMapper;
 import com.reddit.clone.service.UserProfileService;
 import com.reddit.clone.service.UserService;
+import com.reddit.clone.service.auth.AuthService;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @Slf4j
@@ -24,11 +25,13 @@ public class UserController {
     private final UserService userService;
     private final UserProfileMapper userProfileMapper;
     private final UserProfileService userProfileService;
+    private final AuthService authService;
 
-    public UserController(UserService userService, UserProfileMapper userProfileMapper, UserProfileService userProfileService) {
+    public UserController(UserService userService, UserProfileMapper userProfileMapper, UserProfileService userProfileService, AuthService authService) {
         this.userService = userService;
         this.userProfileMapper = userProfileMapper;
         this.userProfileService = userProfileService;
+        this.authService = authService;
     }
 
     @GetMapping("/register")
@@ -97,11 +100,35 @@ public class UserController {
         return "user/view";
     }
 
+    @GetMapping("/user/{username}/followers")
+    public String viewUserFollowers(@PathVariable String username, Model model) {
+        UserViewDto userView = userService.getUserView(username);
+
+        log.debug("User followers {}", userView);
+
+        model.addAttribute("userView", userView);
+        model.addAttribute("activeTab", "followers");
+
+        return "user/view";
+    }
+
+    @GetMapping("/user/{username}/following")
+    public String viewUserFollowing(@PathVariable String username, Model model) {
+        UserViewDto userView = userService.getUserView(username);
+
+        log.debug("User following {}", userView);
+
+        model.addAttribute("userView", userView);
+        model.addAttribute("activeTab", "following");
+
+        return "user/view";
+    }
+
     @GetMapping("/user/{username}/edit")
     public String showEditProfile(@PathVariable String username,
                                   Model model) {
 
-        User user = userService.findUserByName(username);
+        User user = userService.findByUsername(username);
         UserProfile userProfile = user.getProfile();
 
         // Write this in the UserProfile Mapper
@@ -120,7 +147,7 @@ public class UserController {
     public String updateProfile(@PathVariable String username,
                                 @ModelAttribute("userUpdateForm") UserProfileDto form) {
 
-        User user = userService.findUserByName(username);
+        User user = userService.findByUsername(username);
         UserProfile userProfile = user.getProfile() != null ? user.getProfile() : new UserProfile();
         userProfile.setUser(user);
         userProfile = userProfileMapper.mapDtoToEntity(form, userProfile);
@@ -131,6 +158,37 @@ public class UserController {
     }
 
 
+    @GetMapping("/user/{username}/follow")
+    public String followUser(@PathVariable String username) {
+        User loggedInUser = authService.getCurrentUser();
+        User targetUser = userService.findByUsername(username);
+
+        if (loggedInUser == null) {
+            return "redirect:/login";
+        }
+        if (loggedInUser.getUsername().equals(username)) {
+            return "redirect:/user/" + username;
+        }
+
+        userService.followUser(loggedInUser, targetUser);
+        return "redirect:/user/" + username;
+    }
+
+    @GetMapping("/user/{username}/unfollow")
+    public String unfollowUser(@PathVariable String username, RedirectAttributes redirectAttributes) {
+        User loggedInUser = authService.getCurrentUser();
+        User targetUser = userService.findByUsername(username);
+
+        if (loggedInUser == null) {
+            redirectAttributes.addFlashAttribute("error", "You must be logged in to unfollow users");
+            return "redirect:/login";
+        }
+
+        userService.unfollowUser(loggedInUser, targetUser);
+        redirectAttributes.addFlashAttribute("success", "You have unfollowed " + username);
+
+        return "redirect:/user/" + username;
+    }
 
 
 }

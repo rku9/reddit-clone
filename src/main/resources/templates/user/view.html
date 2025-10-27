@@ -23,10 +23,33 @@
                                  style="width: 80px; height: 80px; object-fit: cover;">
                             <div>
                                 <h3 class="mb-1" th:text="${userView.displayName}">Display Name</h3>
-                                <p class="text-muted mb-0">
+                                <p class="text-muted mb-1">
                                     u/<span th:text="${userView.username}">username</span>
                                 </p>
+                                <div class="d-flex gap-3">
+                                    <small>
+                                        <strong th:text="${userView.totalFollowers}">0</strong> Followers
+                                    </small>
+                                    <small>
+                                        <strong th:text="${userView.totalFollowing}">0</strong> Following
+                                    </small>
+                                </div>
                             </div>
+                        </div>
+
+                        <!-- Follow Button (only show if not the logged-in user's profile) -->
+                        <!-- Follow Button (only show if not the logged-in user's profile) -->
+                        <div th:if="${!userView.isOwnProfile}">
+                            <a th:if="${!userView.isFollowing}"
+                               th:href="@{/user/{username}/follow(username=${userView.username})}"
+                               class="btn btn-primary follow-btn">
+                                <i class="bi bi-person-plus"></i> Follow
+                            </a>
+                            <a th:if="${userView.isFollowing}"
+                               th:href="@{/user/{username}/unfollow(username=${userView.username})}"
+                               class="btn btn-outline-secondary follow-btn">
+                                <i class="bi bi-person-check"></i> Following
+                            </a>
                         </div>
                     </div>
                 </div>
@@ -34,13 +57,6 @@
 
             <!-- Navigation Tabs -->
             <ul class="nav nav-tabs mb-3">
-                <li class="nav-item">
-                    <a class="nav-link"
-                       th:classappend="${activeTab == 'overview'} ? 'active' : ''"
-                       th:href="@{'/user/' + ${userView.username}}">
-                        <i class="bi bi-list-ul"></i> Overview
-                    </a>
-                </li>
                 <li class="nav-item">
                     <a class="nav-link"
                        th:classappend="${activeTab == 'posts'} ? 'active' : ''"
@@ -57,9 +73,16 @@
                 </li>
                 <li class="nav-item">
                     <a class="nav-link"
-                       th:classappend="${activeTab == 'saved'} ? 'active' : ''"
-                       th:href="@{'/user/' + ${userView.username} + '/saved'}">
-                        <i class="bi bi-bookmark"></i> Saved
+                       th:classappend="${activeTab == 'followers'} ? 'active' : ''"
+                       th:href="@{'/user/' + ${userView.username} + '/followers'}">
+                        <i class="bi bi-person-heart"></i> Followers
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link"
+                       th:classappend="${activeTab == 'following'} ? 'active' : ''"
+                       th:href="@{'/user/' + ${userView.username} + '/following'}">
+                        <i class="bi bi-people"></i> Following
                     </a>
                 </li>
                 <li class="nav-item">
@@ -80,13 +103,6 @@
 
             <!-- Tab Content -->
             <div class="tab-content">
-                <!-- Overview Tab -->
-                <div th:if="${activeTab == 'overview'}">
-                    <div class="alert alert-info">
-                        <i class="bi bi-info-circle"></i> Recent activity will appear here
-                    </div>
-                </div>
-
                 <!-- Posts Tab -->
                 <div th:if="${activeTab == 'posts'}">
                     <div th:if="${userView.posts != null and #lists.size(userView.posts) > 0}">
@@ -102,8 +118,8 @@
                                 </h5>
                                 <p class="text-muted" th:text="${post.content}">Post content...</p>
                                 <div class="d-flex gap-3 text-muted small">
-                                    <span><i class="bi bi-arrow-up"></i>
-                                        <span th:text="${post.voteCount}">0</span></span>
+                        <span><i class="bi bi-arrow-up"></i>
+                            <span th:text="${post.voteCount}">0</span></span>
                                     <span><i class="bi bi-chat"></i> Comments</span>
                                 </div>
                             </div>
@@ -135,6 +151,74 @@
                     </div>
                 </div>
 
+                <!-- Followers Tab -->
+                <div th:if="${activeTab == 'followers'}">
+                    <div th:if="${userView.followers != null and #lists.size(userView.followers) > 0}">
+                        <div th:each="follower : ${userView.followers}" class="card mb-3">
+                            <div class="card-body">
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <div class="d-flex align-items-center">
+                                        <img th:src="${follower.profileImageUrl}"
+                                             alt="Profile"
+                                             class="rounded-circle me-3"
+                                             style="width: 50px; height: 50px; object-fit: cover;">
+                                        <div>
+                                            <h6 class="mb-0">
+                                                <a th:href="@{'/user/' + ${follower.username}}"
+                                                   class="text-decoration-none text-dark"
+                                                   th:text="${follower.displayName}">Display Name</a>
+                                            </h6>
+                                            <small class="text-muted">u/<span th:text="${follower.username}">username</span></small>
+                                        </div>
+                                    </div>
+                                    <a th:href="@{'/user/' + ${follower.username}}" class="btn btn-sm btn-outline-primary">
+                                        View Profile
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div th:if="${userView.followers == null or #lists.isEmpty(userView.followers)}"
+                         class="text-center py-5">
+                        <i class="bi bi-person-heart display-1 text-muted"></i>
+                        <p class="text-muted mt-3">No followers yet</p>
+                    </div>
+                </div>
+
+                <!-- Following Tab -->
+                <div th:if="${activeTab == 'following'}">
+                    <div th:if="${userView.following != null and #lists.size(userView.following) > 0}">
+                        <div th:each="followed : ${userView.following}" class="card mb-3">
+                            <div class="card-body">
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <div class="d-flex align-items-center">
+                                        <img th:src="${followed.profileImageUrl}"
+                                             alt="Profile"
+                                             class="rounded-circle me-3"
+                                             style="width: 50px; height: 50px; object-fit: cover;">
+                                        <div>
+                                            <h6 class="mb-0">
+                                                <a th:href="@{'/user/' + ${followed.username}}"
+                                                   class="text-decoration-none text-dark"
+                                                   th:text="${followed.displayName}">Display Name</a>
+                                            </h6>
+                                            <small class="text-muted">u/<span th:text="${followed.username}">username</span></small>
+                                        </div>
+                                    </div>
+                                    <a th:href="@{'/user/' + ${followed.username}}" class="btn btn-sm btn-outline-primary">
+                                        View Profile
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div th:if="${userView.following == null or #lists.isEmpty(userView.following)}"
+                         class="text-center py-5">
+                        <i class="bi bi-people display-1 text-muted"></i>
+                        <p class="text-muted mt-3">Not following anyone yet</p>
+                    </div>
+                </div>
+
                 <!-- Upvote Tab -->
                 <div th:if="${activeTab == 'upvoteposts'}">
                     <div th:if="${userView.upvotedPosts != null and #lists.size(userView.upvotedPosts) > 0}">
@@ -150,8 +234,8 @@
                                 </h5>
                                 <p class="text-muted" th:text="${post.content}">Post content...</p>
                                 <div class="d-flex gap-3 text-muted small">
-                                    <span><i class="bi bi-arrow-up"></i>
-                                        <span th:text="${post.voteCount}">0</span></span>
+                        <span><i class="bi bi-arrow-up"></i>
+                            <span th:text="${post.voteCount}">0</span></span>
                                     <span><i class="bi bi-chat"></i> Comments</span>
                                 </div>
                             </div>
@@ -179,8 +263,8 @@
                                 </h5>
                                 <p class="text-muted" th:text="${post.content}">Post content...</p>
                                 <div class="d-flex gap-3 text-muted small">
-                                    <span><i class="bi bi-arrow-up"></i>
-                                        <span th:text="${post.voteCount}">0</span></span>
+                        <span><i class="bi bi-arrow-up"></i>
+                            <span th:text="${post.voteCount}">0</span></span>
                                     <span><i class="bi bi-chat"></i> Comments</span>
                                 </div>
                             </div>

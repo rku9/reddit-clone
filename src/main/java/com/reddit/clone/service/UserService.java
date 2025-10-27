@@ -6,7 +6,9 @@ import com.reddit.clone.entity.UserProfile;
 import com.reddit.clone.exception.RedditCloneException;
 import com.reddit.clone.mapper.UserMapper;
 import com.reddit.clone.repository.UserRepository;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -86,7 +88,8 @@ public class UserService {
         return userMapper.mapToUserView(user);
     }
 
-    public User findUserByName(String username) {
+    @Cacheable(value = "userCache", key = "#username")
+    public User findByUsername(String username) {
         return userRepository.findByUsername(username)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found"));
     }
@@ -94,5 +97,33 @@ public class UserService {
     public User saveUser(User user) {
         return userRepository.save(user);
     }
+
+
+    @Caching(evict = {
+            @CacheEvict(value = "userCache", key = "#follower.username"),
+            @CacheEvict(value = "userCache", key = "#userToFollow.username")
+    })
+    public void followUser(User follower, User userToFollow) {
+        if (follower.getId().equals(userToFollow.getId())) {
+            throw new IllegalArgumentException("Cannot follow yourself");
+        }
+
+        userToFollow.getFollowers().add(follower);
+        userRepository.save(userToFollow);
+    }
+
+    @Caching(evict = {
+            @CacheEvict(value = "userCache", key = "#follower.username"),
+            @CacheEvict(value = "userCache", key = "#userToFollow.username")
+    })
+    public void unfollowUser(User follower, User userToUnfollow) {
+        if (follower.getId().equals(userToUnfollow.getId())) {
+            throw new IllegalArgumentException("Cannot unfollow yourself");
+        }
+
+        userToUnfollow.getFollowers().remove(follower);
+        userRepository.save(userToUnfollow);
+    }
+
 
 }
