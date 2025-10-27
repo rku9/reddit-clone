@@ -37,6 +37,7 @@ public class CommunityController {
             @RequestParam(required = false) String search,
             Model model) {
 
+        var currentUser = authService.getCurrentUser();
         Sort sort = sortDir.equalsIgnoreCase("desc") ?
                 Sort.by(sortBy).descending() : Sort.by(sortBy).ascending();
         Pageable pageable = PageRequest.of(page, size, sort);
@@ -48,12 +49,17 @@ public class CommunityController {
         } else {
             communities = communityService.getAllCommunities(pageable);
         }
+        communities.forEach(community -> {
+            communityService.enrichWithUserInfo(community, currentUser);
+        });
 
         model.addAttribute("communities", communities);
         model.addAttribute("currentPage", page);
         model.addAttribute("totalPages", communities.getTotalPages());
         model.addAttribute("sortBy", sortBy);
         model.addAttribute("sortDir", sortDir);
+        model.addAttribute("currentUser", currentUser);
+        model.addAttribute("joinedCommunities", communityService.getCommunitiesJoinedByUser(currentUser));
 
         return "community/list";
     }
@@ -104,6 +110,7 @@ public class CommunityController {
             model.addAttribute("community", community);
             model.addAttribute("posts", posts);
             model.addAttribute("currentPage", page);
+            model.addAttribute("currentUser", currentUser);
             model.addAttribute("totalPages", posts.getTotalPages());
             model.addAttribute("sort", sort);
             model.addAttribute("joinedCommunities", communityService.getCommunitiesJoinedByUser(currentUser));
@@ -158,7 +165,7 @@ public class CommunityController {
         return "redirect:/communities";
     }
 
-    @GetMapping("/{id}/join")
+    @PostMapping("/{id}/join")
     public String joinCommunity(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         try {
             User user = authService.getCurrentUser();

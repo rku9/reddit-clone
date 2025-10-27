@@ -31,6 +31,7 @@ public class PopularController {
     public String getPopularPosts(@RequestParam(defaultValue = "0") int page,
                                   @RequestParam(defaultValue = "10") int size,
                                   Model model){
+        var currentUser = authService.getCurrentUser();
         Pageable pageable = PageRequest.of(page, size);
         var popularPosts = postService.findPostsByPopularity(pageable);
 
@@ -45,6 +46,7 @@ public class PopularController {
         model.addAttribute("posts",popularPosts);
         model.addAttribute("currentPage", popularPosts.getNumber());
         model.addAttribute("totalPages", popularPosts.getTotalPages());
+        model.addAttribute("joinedCommunities", communityService.getCommunitiesJoinedByUser(currentUser));
         return "post/popularList";
     }
 }

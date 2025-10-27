@@ -49,11 +49,40 @@
                             </div>
                         </div>
                         <div class="card-footer bg-transparent">
+
                             <div class="btn-group w-100" role="group">
-                                <a th:href="@{'/communities/' + ${community.id}}"
-                                   class="btn btn-outline-primary btn-sm">View</a>
-                                <a th:href="@{'/communities/' + ${community.id} + '/join'}"
-                                   class="btn btn-outline-secondary btn-sm">Join</a>
+                                <!-- EDIT BUTTON - Only for Creator (with null check) -->
+                                <a th:if="${currentUser != null and community.creatorUsername == currentUser.username}"
+                                   th:href="@{'/communities/' + ${community.id} + '/edit'}"
+                                   class="btn btn-secondary">
+                                    <i class="bi bi-pencil"></i> Edit Community
+                                </a>
+
+                                <!-- JOIN BUTTON - For non-creators who haven't joined (with null check) -->
+                                <form th:if="${currentUser != null and community.creatorUsername != currentUser.username and !community.joined}"
+                                      th:action="@{'/communities/' + ${community.id} + '/join'}"
+                                      method="post"
+                                      style="display:inline;">
+                                    <button class="btn btn-primary">
+                                        <i class="bi bi-person-plus"></i> Join
+                                    </button>
+                                </form>
+
+
+                                <form th:if="${currentUser != null and (community.joined ?: false) and community.creatorUsername != currentUser.username}"
+                                      th:action="@{'/communities/' + ${community.id} + '/leave'}"
+                                      method="post"
+                                      style="display:inline;">
+                                    <button class="btn btn-outline-danger">
+                                        <i class="bi bi-box-arrow-right"></i> Leave
+                                    </button>
+                                </form>
+
+                                <!-- Also update the badge -->
+                                <span th:if="${currentUser != null and (community.joined ?: false)}" class="badge bg-success ms-2">
+    <i class="bi bi-check-circle"></i> Joined
+</span>
+
                             </div>
                         </div>
                     </div>

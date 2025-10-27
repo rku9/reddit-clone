@@ -59,8 +59,13 @@ public class CommunityService {
     @Cacheable(value = "allCommunitiesCache", key = "#pageable.pageNumber + '-' + #pageable.pageSize")
     @Transactional(readOnly = true)
     public Page<CommunityDto> getAllCommunities(Pageable pageable) {
-        return communityRepository.findAll(pageable)
-                .map(communityMapper::mapEntityToDto);
+        User currentUser = authService.getCurrentUser();
+        Page<Community> communities = communityRepository.findAll(pageable);
+
+        return communities.map(community -> {
+            CommunityDto dto = communityMapper.mapEntityToDto(community);
+            return enrichWithUserInfo(dto, currentUser);
+        });
     }
 
     @Cacheable(value = "communityCache", key = "#id")
@@ -95,8 +100,13 @@ public class CommunityService {
     @Cacheable(value = "searchCommunitiesCache", key = "#keyword + '-' + #pageable.pageNumber + '-' + #pageable.pageSize")
     @Transactional(readOnly = true)
     public Page<CommunityDto> searchCommunities(String keyword, Pageable pageable) {
-        return communityRepository.findByKeyword(keyword, pageable)
-                .map(communityMapper::mapEntityToDto);
+        User currentUser = authService.getCurrentUser();
+        Page<Community> communities = communityRepository.findByKeyword(keyword, pageable);
+
+        return communities.map(community -> {
+            CommunityDto dto = communityMapper.mapEntityToDto(community);
+            return enrichWithUserInfo(dto, currentUser);
+        });
     }
 
     public void joinCommunity(Long communityId, User user) {
@@ -110,7 +120,7 @@ public class CommunityService {
 
         user.getJoinedCommunities().add(community);
         userRepository.save(user);
-        log.info("User {} joined community {}", user.getUsername(), community.getName());
+       // log.info("User {} joined community {}", user.getUsername(), community.getName());
     }
 
     public void leaveCommunity(Long communityId, User user) {
@@ -140,15 +150,22 @@ public class CommunityService {
         // Check if user has joined
         dto.setJoined(user.getJoinedCommunities().contains(community));
 
-        // Set creator info
-        dto.setCreatorUsername(community.getCreator().getUsername());
-        dto.setCreatorId(community.getCreator().getId());
+        // SET CREATOR INFO WITH NULL CHECKS
+        if (community.getCreator() != null) {
+            dto.setCreatorUsername(community.getCreator().getUsername());
+            dto.setCreatorId(community.getCreator().getId());
+        } else {
+            // Handle communities without creators
+            dto.setCreatorUsername("Unknown");
+            dto.setCreatorId(null);
+        }
 
         // Set member count
         dto.setMemberCount(communityRepository.countMembersByCommunityId(dto.getId()));
 
         return dto;
     }
+
 
 
 }

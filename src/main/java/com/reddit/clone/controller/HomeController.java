@@ -61,6 +61,8 @@ public class HomeController {
         model.addAttribute("currentPage", page);
         model.addAttribute("totalPages", posts.getTotalPages());
         model.addAttribute("sort", sort);
+    model.addAttribute("currentUser", currentUser);
+    model.addAttribute("joinedCommunities", communityService.getCommunitiesJoinedByUser(currentUser));
 
         return "index";
     }
@@ -72,6 +74,7 @@ public class HomeController {
                               @RequestParam(defaultValue = "10") int size,
                               Model model) {
 
+        var currentUser = authService.getCurrentUser();
         Pageable pageable = PageRequest.of(page, size);
 
         // 1. Get the raw Post entities from the database
@@ -90,6 +93,7 @@ public class HomeController {
         model.addAttribute("currentPage", postDtos.getNumber());
         model.addAttribute("totalPages", postDtos.getTotalPages());
         model.addAttribute("query", query); // Keep query in model for search bar persistence
+        model.addAttribute("joinedCommunities", communityService.getCommunitiesJoinedByUser(currentUser));
 
         return "index";
     }

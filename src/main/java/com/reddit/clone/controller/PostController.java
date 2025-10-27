@@ -9,6 +9,7 @@ import com.reddit.clone.service.CommentService;
 import com.reddit.clone.service.CommunityService;
 import com.reddit.clone.service.PostService;
 import com.reddit.clone.service.VoteService;
+import com.reddit.clone.service.auth.AuthService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -34,6 +35,7 @@ public class PostController {
     private final CommentService commentService;
     private final CommunityService communityService;
     private final VoteService voteService;
+    private final AuthService authService;
 
     @GetMapping
     public String listPosts(
@@ -42,6 +44,7 @@ public class PostController {
             @RequestParam(defaultValue = "hot") String sort,
             Model model) {
 
+        var currentUser= authService.getCurrentUser();
         Pageable pageable = PageRequest.of(page, size);
         var posts = sort.equals("new") ?
                 postService.getNewPosts(pageable) :
@@ -60,6 +63,7 @@ public class PostController {
         model.addAttribute("currentPage", page);
         model.addAttribute("totalPages", posts.getTotalPages());
         model.addAttribute("sort", sort);
+        model.addAttribute("joinedCommunities", communityService.getCommunitiesJoinedByUser(currentUser));
 
         return "post/list";
     }
@@ -69,6 +73,7 @@ public class PostController {
             @RequestParam(required = false) String community,
             Model model) {
 
+        var currentUser=authService.getCurrentUser();
         PostDto postDto = new PostDto();
         if (community != null) {
             postDto.setCommunityName(community);
@@ -76,6 +81,7 @@ public class PostController {
 
         model.addAttribute("postDto", postDto);
         model.addAttribute("communities", communityService.getAllCommunities());
+        model.addAttribute("joinedCommunities", communityService.getCommunitiesJoinedByUser(currentUser));
 
         return "post/create";
     }
@@ -88,6 +94,7 @@ public String createPost(
         Model model,
         RedirectAttributes redirectAttributes) {
 
+        var currentUser=authService.getCurrentUser();
         System.out.println(postDto.getTitle());
     System.out.println(postDto.getContent());
     if (result.hasErrors()) {
@@ -96,6 +103,7 @@ public String createPost(
             System.err.println("Error Message: " + error.getDefaultMessage());
         });
         model.addAttribute("communities", communityService.getAllCommunities());
+        model.addAttribute("joinedCommunities", communityService.getCommunitiesJoinedByUser(currentUser));
         return "post/create";
     }
 
@@ -115,6 +123,7 @@ public String createPost(
 
     @GetMapping("/{id}")
     public String viewPost(@PathVariable Long id, Model model) {
+        var currentUser=authService.getCurrentUser();
         PostDto post = postService.getPostById(id);
         List<Comment> comments = commentService.getCommentsByPost(id);
 
@@ -128,6 +137,7 @@ public String createPost(
         model.addAttribute("post", post);
         model.addAttribute("comments", comments);
         model.addAttribute("commentDto", new CommentDto());
+        model.addAttribute("joinedCommunities", communityService.getCommunitiesJoinedByUser(currentUser));
 
         // Add this to fix the voteDto binding error
         model.addAttribute("voteDto", new VoteDto());
