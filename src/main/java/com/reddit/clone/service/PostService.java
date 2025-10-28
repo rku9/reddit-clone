@@ -221,5 +221,14 @@ public class PostService {
         return postRepository.findPopularPosts(pageable).map(postMapper::mapEntityToDto);
     }
 
+    public boolean isOwner(Long postId) {
+        User currentUser = authService.getCurrentUser();
+        Post post = postRepository.findById(postId)
+                .orElseThrow(() -> new PostNotFoundException("Post not found with ID: " + postId));
+
+        if (post == null) return false;
+        return post.getUser().getId().equals(currentUser.getId());
+    }
+
 }
 

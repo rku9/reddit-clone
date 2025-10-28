@@ -172,5 +172,13 @@ public class CommunityService {
     }
 
 
+    public boolean isOwner(Long communityId) {
+        User currentUser = authService.getCurrentUser();
+        Community community = communityRepository.findById(communityId)
+                .orElseThrow(() -> new CommunityNotFoundException("Community not found with ID: " + communityId));
+
+        if (community == null) return false;
+        return community.getCreator().getId().equals(currentUser.getId());
+    }
 
 }

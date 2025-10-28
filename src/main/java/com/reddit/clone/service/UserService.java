@@ -6,9 +6,9 @@ import com.reddit.clone.entity.UserProfile;
 import com.reddit.clone.exception.RedditCloneException;
 import com.reddit.clone.mapper.UserMapper;
 import com.reddit.clone.repository.UserRepository;
+import com.reddit.clone.service.auth.AuthService;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
-import org.springframework.cache.annotation.Caching;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -53,11 +53,13 @@ public class UserService {
     private final UserMapper userMapper;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final AuthService authService;
 
-    public UserService(UserMapper userMapper, UserRepository repo, PasswordEncoder passwordEncoder) {
+    public UserService(UserMapper userMapper, UserRepository repo, PasswordEncoder passwordEncoder, AuthService authService) {
         this.passwordEncoder = passwordEncoder;
         this.userMapper = userMapper;
         this.userRepository = repo;
+        this.authService = authService;
     }
 
     public User register(User user) {
@@ -80,7 +82,7 @@ public class UserService {
     }
 
     // We have to this in the mappper , Modify Later
-    @Cacheable(value = "userCache", key = "#username")
+    @Cacheable(value = "userViewCache", key = "#username")
     public UserViewDto getUserView(String username) {
         User user = userRepository.findByUsernameWithProfile(username)
                 .orElseThrow(() -> new RedditCloneException("User not found: " + username));
@@ -99,10 +101,7 @@ public class UserService {
     }
 
 
-    @Caching(evict = {
-            @CacheEvict(value = "userCache", key = "#follower.username"),
-            @CacheEvict(value = "userCache", key = "#userToFollow.username")
-    })
+    @CacheEvict(value = {"userViewCache", "userCache"}, allEntries = true)
     public void followUser(User follower, User userToFollow) {
         if (follower.getId().equals(userToFollow.getId())) {
             throw new IllegalArgumentException("Cannot follow yourself");
@@ -112,10 +111,7 @@ public class UserService {
         userRepository.save(userToFollow);
     }
 
-    @Caching(evict = {
-            @CacheEvict(value = "userCache", key = "#follower.username"),
-            @CacheEvict(value = "userCache", key = "#userToFollow.username")
-    })
+    @CacheEvict(value = {"userViewCache", "userCache"}, allEntries = true)
     public void unfollowUser(User follower, User userToUnfollow) {
         if (follower.getId().equals(userToUnfollow.getId())) {
             throw new IllegalArgumentException("Cannot unfollow yourself");
@@ -125,5 +121,10 @@ public class UserService {
         userRepository.save(userToUnfollow);
     }
 
+    public boolean isOwner(String username) {
+        var currentUser = authService.getCurrentUser();
+        if (currentUser == null) return false;
+        return currentUser.getUsername().equals(username);
+    }
 
 }

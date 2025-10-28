@@ -16,6 +16,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -68,6 +69,7 @@ public class PostController {
         return "post/list";
     }
 
+    @PreAuthorize("isAuthenticated()")
     @GetMapping("/create")
     public String showCreateForm(
             @RequestParam(required = false) String community,
@@ -86,13 +88,14 @@ public class PostController {
         return "post/create";
     }
 
-@PostMapping("/create")
-public String createPost(
-        @Valid @ModelAttribute PostDto postDto,
-        BindingResult result,
-        @RequestParam(value = "files", required = false) MultipartFile[] files,
-        Model model,
-        RedirectAttributes redirectAttributes) {
+    @PreAuthorize("isAuthenticated()")
+    @PostMapping("/create")
+    public String createPost(
+            @Valid @ModelAttribute PostDto postDto,
+            BindingResult result,
+            @RequestParam(value = "files", required = false) MultipartFile[] files,
+            Model model,
+            RedirectAttributes redirectAttributes) {
 
         var currentUser=authService.getCurrentUser();
         System.out.println(postDto.getTitle());
@@ -146,7 +149,7 @@ public String createPost(
         return "post/view";
     }
 
-
+    @PreAuthorize("@postService.isOwner(#id)")
     @GetMapping("/{id}/edit")
     public String showEditForm(@PathVariable Long id, Model model) {
         try {
@@ -160,6 +163,7 @@ public String createPost(
         }
     }
 
+    @PreAuthorize("@postService.isOwner(#id)")
     @PostMapping("/{id}/edit")
     public String updatePost(
             @PathVariable Long id,
@@ -188,7 +192,7 @@ public String createPost(
         }
     }
 
-
+    @PreAuthorize("@postService.isOwner(#id)")
     @PostMapping("/{id}/delete")
     public String deletePost(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         try {

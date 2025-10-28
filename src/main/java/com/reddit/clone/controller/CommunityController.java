@@ -12,6 +12,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -64,12 +65,14 @@ public class CommunityController {
         return "community/list";
     }
 
+    @PreAuthorize("isAuthenticated()")
     @GetMapping("/create")
     public String showCreateForm(Model model) {
         model.addAttribute("communityDto", new CommunityDto());
         return "community/create";
     }
 
+    @PreAuthorize("isAuthenticated()")
     @PostMapping("/create")
     public String createCommunity(
             @Valid @ModelAttribute CommunityDto communityDto,
@@ -122,6 +125,7 @@ public class CommunityController {
         }
     }
 
+    @PreAuthorize("@communityService.isOwner(#id)")
     @GetMapping("/{id}/edit")
     public String showEditForm(@PathVariable Long id, Model model) {
         try {
@@ -133,6 +137,7 @@ public class CommunityController {
         }
     }
 
+    @PreAuthorize("@communityService.isOwner(#id)")
     @PostMapping("/{id}/edit")
     public String updateCommunity(
             @PathVariable Long id,
@@ -154,6 +159,7 @@ public class CommunityController {
         }
     }
 
+    @PreAuthorize("@communityService.isOwner(#id)")
     @PostMapping("/{id}/delete")
     public String deleteCommunity(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         try {
@@ -165,6 +171,7 @@ public class CommunityController {
         return "redirect:/communities";
     }
 
+    @PreAuthorize("isAuthenticated()")
     @PostMapping("/{id}/join")
     public String joinCommunity(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         try {
@@ -178,6 +185,7 @@ public class CommunityController {
         return "redirect:/communities/" + id;
     }
 
+    @PreAuthorize("isAuthenticated()")
     @PostMapping("/{id}/leave")
     public String leaveCommunity(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         try {

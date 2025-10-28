@@ -21,7 +21,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Service
 @AllArgsConstructor
@@ -142,5 +141,12 @@ public class CommentService {
                 orElseThrow(()-> new RuntimeException("Comment not found"));
         comment.setText(commentDto.getText());
         return commentRepository.save(comment);
+    }
+
+    public boolean isOwner(Long commentId) {
+        User currentUser = authService.getCurrentUser();
+        if (currentUser == null) return false;
+        Comment comment = getCommentById(commentId);
+        return comment.getUser().getId().equals(currentUser.getId());
     }
 }

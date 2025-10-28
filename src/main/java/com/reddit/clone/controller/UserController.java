@@ -10,6 +10,7 @@ import com.reddit.clone.service.UserProfileService;
 import com.reddit.clone.service.UserService;
 import com.reddit.clone.service.auth.AuthService;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -124,6 +125,7 @@ public class UserController {
         return "user/view";
     }
 
+    @PreAuthorize("@userService.isOwner(#username)")
     @GetMapping("/user/{username}/edit")
     public String showEditProfile(@PathVariable String username,
                                   Model model) {
@@ -143,6 +145,7 @@ public class UserController {
     }
 
     // We can use put method by using the hidden http Layer, As of now keep it simple
+    @PreAuthorize("@userService.isOwner(#username)")
     @PostMapping("/user/{username}/edit")
     public String updateProfile(@PathVariable String username,
                                 @ModelAttribute("userUpdateForm") UserProfileDto form) {
@@ -159,6 +162,7 @@ public class UserController {
 
 
     @GetMapping("/user/{username}/follow")
+    @PreAuthorize("isAuthenticated()")
     public String followUser(@PathVariable String username) {
         User loggedInUser = authService.getCurrentUser();
         User targetUser = userService.findByUsername(username);
@@ -175,21 +179,22 @@ public class UserController {
     }
 
     @GetMapping("/user/{username}/unfollow")
-    public String unfollowUser(@PathVariable String username, RedirectAttributes redirectAttributes) {
+    @PreAuthorize("isAuthenticated()")
+    public String unfollowUser(@PathVariable String username) {
         User loggedInUser = authService.getCurrentUser();
         User targetUser = userService.findByUsername(username);
 
         if (loggedInUser == null) {
-            redirectAttributes.addFlashAttribute("error", "You must be logged in to unfollow users");
             return "redirect:/login";
         }
 
+        System.out.println("User Name" + username + "Target user" + targetUser);
+
         userService.unfollowUser(loggedInUser, targetUser);
-        redirectAttributes.addFlashAttribute("success", "You have unfollowed " + username);
-
         return "redirect:/user/" + username;
-    }
 
+//        return "test";
+    }
 
 }
 
