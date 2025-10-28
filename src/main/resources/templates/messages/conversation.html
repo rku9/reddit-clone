@@ -281,9 +281,9 @@
 
 <body>
 <div layout:fragment="content">
-<div class="chat-wrapper">
-    <!-- Header: add usernames of both parties here -->
-    <div class="chat-header d-flex justify-content-between align-items-center">
+    <div class="chat-wrapper">
+        <!-- Header: add usernames of both parties here -->
+        <div class="chat-header d-flex justify-content-between align-items-center">
         <span>
             <i class="bi bi-reddit"></i> Conversation
             <span th:if="${#lists.size(messages) > 0}" class="header-users"
@@ -291,48 +291,48 @@
                   sender ↔ receiver
             </span>
         </span>
-        <a th:href="@{/messages/inbox}" class="text-secondary small"><i class="bi bi-arrow-left"></i> Inbox</a>
-    </div>
+            <a th:href="@{/messages/inbox}" class="text-secondary small"><i class="bi bi-arrow-left"></i> Inbox</a>
+        </div>
 
-    <!-- Chat Body -->
-    <div class="chat-body">
+        <!-- Chat Body -->
+        <div class="chat-body">
 
-<!--        <div th:each="msg : ${messages}"-->
-        <div th:if="${#lists.size(messages) > 0}" th:each="msg : ${messages}"
-             th:class="'chat-message ' + (${msg.sender.username == #authentication.name} ? 'sent' : 'received')">
-            <!-- User icon -->
-            <div class="profile-icon" th:text="${#strings.substring(msg.sender.username, 0, 1)?.toUpperCase()}">U</div>
-            <!-- Message bubble -->
-            <div>
-                <div class="message-bubble" th:text="${msg.content}"></div>
-                <div class="timestamp" th:text="${#temporals.format(msg.sentAt, 'HH:mm · dd MMM')}"></div>
+            <!--        <div th:each="msg : ${messages}"-->
+            <div th:if="${#lists.size(messages) > 0}" th:each="msg : ${messages}"
+                 th:class="'chat-message ' + (${msg.sender.username == #authentication.name} ? 'sent' : 'received')">
+                <!-- User icon -->
+                <div class="profile-icon" th:text="${#strings.substring(msg.sender.username, 0, 1)?.toUpperCase()}">U</div>
+                <!-- Message bubble -->
+                <div>
+                    <div class="message-bubble" th:text="${msg.content}"></div>
+                    <div class="timestamp" th:text="${#temporals.format(msg.sentAt, 'HH:mm · dd MMM')}"></div>
+                </div>
             </div>
+        </div>
+
+        <!-- Chat Footer -->
+        <div class="chat-footer">
+            <form th:action="@{/messages/send}" method="post"
+                  class="d-flex align-items-center gap-2 w-100">
+                <input type="hidden" name="receiverId" th:value="${receiverId}">
+
+                <textarea name="content"
+                          class="form-control"
+                          rows="3"
+                          placeholder="Type your message..."
+                          required
+                          style="flex: 1; resize: none; border-radius: 10px;"></textarea>
+
+                <button class="btn btn-primary px-3"
+                        type="submit"
+                        style="background-color: #ff5700; border: none;">
+                    <i class="bi bi-send-fill"></i>
+                </button>
+            </form>
         </div>
     </div>
 
-    <!-- Chat Footer -->
-    <div class="chat-footer">
-        <form th:action="@{/messages/send}" method="post"
-              class="d-flex align-items-center gap-2 w-100">
-            <input type="hidden" name="receiverId" th:value="${receiverId}">
-
-            <textarea name="content"
-                      class="form-control"
-                      rows="3"
-                      placeholder="Type your message..."
-                      required
-                      style="flex: 1; resize: none; border-radius: 10px;"></textarea>
-
-            <button class="btn btn-primary px-3"
-                    type="submit"
-                    style="background-color: #ff5700; border: none;">
-                <i class="bi bi-send-fill"></i>
-            </button>
-        </form>
-    </div>
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </div>
 </body>
 </html>
