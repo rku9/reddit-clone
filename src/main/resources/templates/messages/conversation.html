@@ -286,7 +286,7 @@
     <div class="chat-header d-flex justify-content-between align-items-center">
         <span>
             <i class="bi bi-reddit"></i> Conversation
-            <span class="header-users"
+            <span th:if="${#lists.size(messages) > 0}" class="header-users"
                   th:text="${messages[0].sender.username} + ' ↔ ' + ${messages[0].receiver.username}">
                   sender ↔ receiver
             </span>
@@ -296,7 +296,9 @@
 
     <!-- Chat Body -->
     <div class="chat-body">
-        <div th:each="msg : ${messages}"
+
+<!--        <div th:each="msg : ${messages}"-->
+        <div th:if="${#lists.size(messages) > 0}" th:each="msg : ${messages}"
              th:class="'chat-message ' + (${msg.sender.username == #authentication.name} ? 'sent' : 'received')">
             <!-- User icon -->
             <div class="profile-icon" th:text="${#strings.substring(msg.sender.username, 0, 1)?.toUpperCase()}">U</div>

@@ -18,12 +18,16 @@ public class SecurityConfig {
     private final CustomUserDetailsService userDetailsService;
 
     public SecurityConfig(CustomUserDetailsService userDetailsService) {
+
         this.userDetailsService = userDetailsService;
     }
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
+                .csrf(csrf -> csrf
+                        .ignoringRequestMatchers("/api/**")  // disable CSRF for API routes
+                )
                 // Authorization - NO authorization required for now
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(

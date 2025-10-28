@@ -77,6 +77,39 @@
                         <i class="bi bi-plus-circle"></i> Create Post
                     </a>
 
+                    <!-- Notification Bell -->
+                    <div class="dropdown">
+                        <button class="btn btn-light position-relative"
+                                id="notificationDropdown"
+                                type="button"
+                                data-bs-toggle="dropdown"
+                                aria-expanded="false"
+                                style="font-size: 1.4rem;">
+                            <i class="bi bi-bell"></i>
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                                  th:if="${unreadCount > 0}"
+                                  th:text="${unreadCount}"
+                                  style="font-size: 0.75rem; padding: 0.25em 0.4em;">
+                            </span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end p-2"
+                            aria-labelledby="notificationDropdown"
+                            style="min-width: 300px; max-height: 400px; overflow-y: auto;">
+                            <li th:if="${notifications == null or notifications.size() == 0}"
+                                class="text-muted px-3 py-2">
+                                No new notifications
+                            </li>
+                            <li th:each="notification : ${notifications}">
+                                <a class="dropdown-item" href="#"
+                                   th:text="${notification.message}"
+                                   th:title="${notification.message}">
+                                    Notification message
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Profile -->
                     <!-- Message / Inbox Icon -->
                     <a class="btn btn-outline-secondary position-relative" th:href="@{/messages/inbox}" title="Messages">
                         <i class="bi bi-chat-dots fs-5"></i>
