@@ -77,6 +77,15 @@
                         <i class="bi bi-plus-circle"></i> Create Post
                     </a>
 
+                    <!-- Message / Inbox Icon -->
+                    <a class="btn btn-outline-secondary position-relative" th:href="@{/messages/inbox}" title="Messages">
+                        <i class="bi bi-chat-dots fs-5"></i>
+                        <!-- Notification Badge -->
+                        <span th:if="${unreadCount > 0}"
+                              class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                              th:text="${unreadCount}">3</span>
+                    </a>
+
                     <!-- User Profile Button -->
                     <a class="btn btn-outline-secondary d-flex align-items-center"
                        th:href="@{'/user/' + ${#authentication.name}}">
