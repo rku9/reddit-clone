@@ -101,6 +101,7 @@
 
 <!--</html>-->
 
+<!--//nikhil added for notitfication-->
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
@@ -115,13 +116,14 @@
 
             <!-- Search Bar -->
             <form class="mx-auto w-50 d-none d-lg-flex" th:action="@{/search}" method="get">
-                <input class="form-control" name="query" type="search" placeholder="Search Reddit" aria-label="Search" style="width: 100%;">
+                <input class="form-control" name="query" type="search"
+                       placeholder="Search Reddit" aria-label="Search" style="width: 100%;">
             </form>
 
             <!-- Right Side Buttons -->
             <div class="d-flex align-items-center ms-auto gap-2">
 
-                <!-- Show when NOT logged in -->
+                <!-- Not logged in -->
                 <div sec:authorize="!isAuthenticated()" class="d-flex gap-2">
                     <a class="btn btn-outline-primary" th:href="@{/login}">
                         <i class="bi bi-box-arrow-in-right"></i> Log In
@@ -131,10 +133,10 @@
                     </a>
                 </div>
 
-                <!-- Show when logged in -->
+                <!-- Logged in -->
                 <div sec:authorize="isAuthenticated()" class="d-flex align-items-center gap-3">
 
-                    <!-- Create Post Button -->
+                    <!-- Create Post -->
                     <a class="btn btn-primary" th:href="@{/posts/create}">
                         <i class="bi bi-plus-circle"></i> Create Post
                     </a>
@@ -142,52 +144,53 @@
                     <!-- Notification Bell -->
                     <div class="dropdown">
                         <button class="btn btn-light position-relative"
-                                type="button"
                                 id="notificationDropdown"
+                                type="button"
                                 data-bs-toggle="dropdown"
                                 aria-expanded="false"
                                 style="font-size: 1.4rem;">
                             <i class="bi bi-bell"></i>
                             <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
-                                  th:if="${notifications != null and notifications.size() > 0}"
-                                  th:text="${notifications.size()}"
+                                  th:if="${unreadCount > 0}"
+                                  th:text="${unreadCount}"
                                   style="font-size: 0.75rem; padding: 0.25em 0.4em;">
-                                0
                             </span>
                         </button>
-                        <ul class="dropdown-menu dropdown-menu-end p-2" aria-labelledby="notificationDropdown" style="min-width: 300px; max-height: 400px; overflow-y: auto;">
-                            <li th:if="${notifications == null or notifications.size() == 0}" class="text-muted px-3 py-2">
+                        <ul class="dropdown-menu dropdown-menu-end p-2"
+                            aria-labelledby="notificationDropdown"
+                            style="min-width: 300px; max-height: 400px; overflow-y: auto;">
+                            <li th:if="${notifications == null or notifications.size() == 0}"
+                                class="text-muted px-3 py-2">
                                 No new notifications
                             </li>
                             <li th:each="notification : ${notifications}">
-                                <a class="dropdown-item" href="#" th:text="${notification.message}" th:title="${notification.message}">
+                                <a class="dropdown-item" href="#"
+                                   th:text="${notification.message}"
+                                   th:title="${notification.message}">
                                     Notification message
                                 </a>
                             </li>
                         </ul>
                     </div>
 
-                    <!-- User Profile Button -->
+                    <!-- Profile -->
                     <a class="btn btn-outline-secondary d-flex align-items-center"
                        th:href="@{'/user/' + ${#authentication.name}}">
                         <img src="https://www.redditstatic.com/avatars/defaults/v2/avatar_default_1.png"
                              alt="Avatar"
                              class="rounded-circle me-2"
-                             width="32"
-                             height="32">
+                             width="32" height="32">
                         <span sec:authentication="name">Username</span>
                     </a>
 
-                    <!-- Logout Button -->
+                    <!-- Logout -->
                     <form th:action="@{/logout}" method="post" class="d-inline">
                         <button type="submit" class="btn btn-danger">Log Out</button>
                     </form>
-
                 </div>
-
             </div>
         </div>
     </nav>
 </div>
-
 </html>
+

@@ -30,5 +30,8 @@ public class Notification {
         createdAt = Instant.now();
     }
 
+    public boolean getIsRead() { return isRead; }
+    public void setIsRead(boolean isRead) { this.isRead = isRead; }
+
     // getters/setters
 }
