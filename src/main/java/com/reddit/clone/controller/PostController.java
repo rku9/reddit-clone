@@ -82,8 +82,9 @@ public class PostController {
         }
 
         model.addAttribute("postDto", postDto);
-        model.addAttribute("communities", communityService.getAllCommunities());
-        model.addAttribute("joinedCommunities", communityService.getCommunitiesJoinedByUser(currentUser));
+//        model.addAttribute("communities", communityService.getAllCommunities());
+        model.addAttribute("communities", communityService.getCommunitiesJoinedByUser(currentUser));
+        model.addAttribute("currentUser",currentUser);
 
         return "post/create";
     }
@@ -140,8 +141,10 @@ public class PostController {
         model.addAttribute("post", post);
         model.addAttribute("comments", comments);
         model.addAttribute("commentDto", new CommentDto());
-        model.addAttribute("joinedCommunities", communityService.getCommunitiesJoinedByUser(currentUser));
+//        model.addAttribute("joinedCommunities", communityService.getCommunitiesJoinedByUser(currentUser));
 
+        model.addAttribute("communities", communityService.getCommunitiesJoinedByUser(currentUser));
+        model.addAttribute("currentUser",currentUser);
         // Add this to fix the voteDto binding error
         model.addAttribute("voteDto", new VoteDto());
         model.addAttribute("existingFiles", postService.getPostFiles(id)); // Get existing files

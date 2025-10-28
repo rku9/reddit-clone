@@ -51,4 +51,6 @@ public class PostDto {
     private String primaryMediaUrl;
 
     private String primaryMediaType;
+
+    private CommunityDto community;
 }
