@@ -7,6 +7,7 @@ import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
@@ -19,6 +20,7 @@ public class VoteController {
     private final VoteService voteService;
 
     @PostMapping
+    @PreAuthorize("isAuthenticated()")
     public String vote(@ModelAttribute @Valid VoteDto voteDto) {
         try {
             voteService.vote(voteDto);
@@ -33,6 +35,7 @@ public class VoteController {
 
     // Example GET method (often used for AJAX to display current vote status)
     @GetMapping("/post/{postId}")
+    @PreAuthorize("isAuthenticated()")
     @ResponseBody
     public ResponseEntity<?> getUserVoteForPost(@PathVariable Long postId) {
         try {
