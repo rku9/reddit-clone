@@ -41,22 +41,22 @@ public interface PostRepository extends JpaRepository<Post, Long> {
 
     Page<Post> findByTitleContainingIgnoreCaseOrContentContainingIgnoreCase(String title, String content, Pageable pageable);
 
-//    @Query("""
-//    SELECT p
-//    FROM Post p
-//    LEFT JOIN p.votes v
-//    GROUP BY p.id
-//    ORDER BY SUM(
-//        CASE WHEN v.voteType = 'UPVOTE' THEN 1
-//             WHEN v.voteType = 'DOWNVOTE' THEN -1
-//             ELSE 0 END
-//    ) DESC
-//""")
-@Query("""
+    @Query("""
     SELECT p
     FROM Post p
-    ORDER BY p.voteCount DESC, p.createdDate DESC
+    LEFT JOIN p.votes v
+    GROUP BY p.id
+    ORDER BY SUM(
+        CASE WHEN v.voteType = 'UPVOTE' THEN 1
+             WHEN v.voteType = 'DOWNVOTE' THEN -1
+             ELSE 0 END
+    ) DESC
 """)
+//@Query("""
+//    SELECT p
+//    FROM Post p
+//    ORDER BY p.voteCount DESC, p.createdDate DESC
+//""")
     Page<Post> findPopularPosts(Pageable pageable);
 
     @Query("SELECT p FROM Post p LEFT JOIN p.community c " +
