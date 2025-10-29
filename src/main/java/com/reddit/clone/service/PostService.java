@@ -45,7 +45,9 @@ public class PostService {
     private final AuthService authService;
 
 
-    @CacheEvict(value = {"postCache", "postFilesCache", "communityPostsCache", "hotPostsCache", "newPostsCache", "userCache", "userViewCache"}, allEntries = true)
+    @CacheEvict(value = {"communityCache", "allCommunitiesCache", "searchCommunitiesCache",
+            "postCache", "postFilesCache", "communityPostsCache", "hotPostsCache", "newPostsCache", "userCache", "userViewCache"
+    }, allEntries = true)
     public PostDto savePostWithFiles(PostDto postDto, MultipartFile[] files) {
         System.out.println("inside savepostWithfiles method");
         log.info("Saving post: {}", postDto);
@@ -122,7 +124,9 @@ public class PostService {
                 .map(postMapper::mapEntityToDto);
     }
 
-    @CacheEvict(value = {"postCache", "postFilesCache", "communityPostsCache", "hotPostsCache", "newPostsCache", "userCache", "userViewCache"}, allEntries = true)
+    @CacheEvict(value = {"communityCache", "allCommunitiesCache", "searchCommunitiesCache",
+            "postCache", "postFilesCache", "communityPostsCache", "hotPostsCache", "newPostsCache", "userCache", "userViewCache"
+    }, allEntries = true)
     public void deletePost(Long id) {
         if (!postRepository.existsById(id)) {
             throw new PostNotFoundException("Post not found with ID: " + id);
@@ -163,7 +167,9 @@ public class PostService {
     }
 
     // Update this method to handle file uploads
-    @CacheEvict(value = {"postCache", "postFilesCache", "communityPostsCache", "hotPostsCache", "newPostsCache", "userCache", "userViewCache"}, allEntries = true)
+    @CacheEvict(value = {"communityCache", "allCommunitiesCache", "searchCommunitiesCache",
+            "postCache", "postFilesCache", "communityPostsCache", "hotPostsCache", "newPostsCache", "userCache", "userViewCache"
+    }, allEntries = true)
     public PostDto updatePostWithFiles(Long id, PostDto postDto, MultipartFile[] files, List<Long> deleteFileIds) {
         Post post = postRepository.findById(id)
                 .orElseThrow(() -> new PostNotFoundException("Post not found with ID: " + id));

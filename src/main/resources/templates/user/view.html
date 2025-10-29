@@ -60,6 +60,13 @@
             <ul class="nav nav-tabs mb-3">
                 <li class="nav-item">
                     <a class="nav-link"
+                       th:classappend="${activeTab == 'overview'} ? 'active' : ''"
+                       th:href="@{'/user/' + ${userView.username}}">
+                        <i class="bi bi-grid"></i> Overview
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link"
                        th:classappend="${activeTab == 'posts'} ? 'active' : ''"
                        th:href="@{'/user/' + ${userView.username} + '/posts'}">
                         <i class="bi bi-file-post"></i> Posts
@@ -104,6 +111,12 @@
 
             <!-- Tab Content -->
             <div class="tab-content">
+                <div th:if="${activeTab == 'overview'}">
+                    <div class="text-center py-5">
+                        <i class="bi bi-person-circle display-1 text-muted"></i>
+                        <p class="text-muted mt-3">No overview yet</p>
+                    </div>
+                </div>
                 <!-- Posts Tab -->
                 <div th:if="${activeTab == 'posts'}">
                     <div th:if="${userView.posts != null and #lists.size(userView.posts) > 0}">

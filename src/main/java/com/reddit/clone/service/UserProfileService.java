@@ -15,7 +15,9 @@ public class UserProfileService {
         this.userProfileRepository = userProfileRepository;
     }
 
-    @CacheEvict(value = "userCache", allEntries = true)
+    @CacheEvict(value = {"communityCache", "allCommunitiesCache", "searchCommunitiesCache",
+            "postCache", "postFilesCache", "communityPostsCache", "hotPostsCache", "newPostsCache", "userCache", "userViewCache"
+    }, allEntries = true)
     public void saveUserProfile(UserProfile userProfile) {
         userProfileRepository.save(userProfile);
     }

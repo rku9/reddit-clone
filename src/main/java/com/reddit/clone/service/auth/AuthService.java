@@ -2,6 +2,7 @@ package com.reddit.clone.service.auth;
 
 import com.reddit.clone.entity.User;
 import com.reddit.clone.repository.UserRepository;
+import com.reddit.clone.service.cachecleaner.CacheCleaner;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.Authentication;
@@ -17,9 +18,11 @@ import org.springframework.security.core.context.SecurityContextHolder;
 public class AuthService {
 
     private final UserRepository userRepository;
+    private final CacheCleaner cacheCleaner;
 
-    public AuthService(UserRepository userRepository) {
+    public AuthService(UserRepository userRepository, CacheCleaner cacheCleaner) {
         this.userRepository = userRepository;
+        this.cacheCleaner = cacheCleaner;
     }
 
     public  User getCurrentUser() {
@@ -34,6 +37,7 @@ public class AuthService {
         }
 
         log.info("No authenticated user found");
+        cacheCleaner.clearAllCaches();
         return null;
     }
 }

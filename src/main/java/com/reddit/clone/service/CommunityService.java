@@ -115,7 +115,9 @@ public class CommunityService {
         });
     }
 
-
+    @CacheEvict(value = {"communityCache", "allCommunitiesCache", "searchCommunitiesCache",
+            "postCache", "postFilesCache", "communityPostsCache", "hotPostsCache", "newPostsCache", "userCache", "userViewCache"
+    }, allEntries = true)
     public void joinCommunity(Long communityId, User user) {
         Community community = communityRepository.findById(communityId)
                 .orElseThrow(() -> new CommunityNotFoundException("Community not found"));
@@ -130,6 +132,9 @@ public class CommunityService {
        // log.info("User {} joined community {}", user.getUsername(), community.getName());
     }
 
+    @CacheEvict(value = {"communityCache", "allCommunitiesCache", "searchCommunitiesCache",
+            "postCache", "postFilesCache", "communityPostsCache", "hotPostsCache", "newPostsCache", "userCache", "userViewCache"
+    }, allEntries = true)
     public void leaveCommunity(Long communityId, User user) {
         Community community = communityRepository.findById(communityId)
                 .orElseThrow(() -> new CommunityNotFoundException("Community not found"));

@@ -1,5 +1,6 @@
 package com.reddit.clone.config;
 
+import com.reddit.clone.service.auth.CustomLogoutSuccessHandler;
 import com.reddit.clone.service.auth.CustomUserDetailsService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -16,10 +17,11 @@ import org.springframework.security.web.SecurityFilterChain;
 @EnableMethodSecurity(prePostEnabled = true)
 public class SecurityConfig {
     private final CustomUserDetailsService userDetailsService;
+    private final CustomLogoutSuccessHandler customLogoutSuccessHandler;
 
-    public SecurityConfig(CustomUserDetailsService userDetailsService) {
-
+    public SecurityConfig(CustomUserDetailsService userDetailsService, CustomLogoutSuccessHandler customLogoutSuccessHandler) {
         this.userDetailsService = userDetailsService;
+        this.customLogoutSuccessHandler = customLogoutSuccessHandler;
     }
 
     @Bean
@@ -61,6 +63,7 @@ public class SecurityConfig {
                         .logoutUrl("/logout")
                         .logoutSuccessUrl("/")
                         .invalidateHttpSession(true)
+                        .logoutSuccessHandler(customLogoutSuccessHandler)
                         .deleteCookies("JSESSIONID")
                         .permitAll()
                 )
