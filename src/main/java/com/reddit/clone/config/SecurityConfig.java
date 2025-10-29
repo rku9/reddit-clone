@@ -33,16 +33,16 @@ public class SecurityConfig {
                 // Authorization - NO authorization required for now
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
-                                "/",
-                                "/register",
-                                "/login",
-                                "/css/**",
-                                "/js/**",
-                                "/images/**",
-                                "/posts/**",
-                                "/communities/**",
-                                "/user/**",
-                                "/comments/**"
+                                "/**"
+//                                "/register",
+//                                "/login",
+//                                "/css/**",
+//                                "/js/**",
+//                                "/images/**",
+//                                "/posts/**",
+//                                "/communities/**",
+//                                "/user/**",
+//                                "/comments/**"
                         ).permitAll()
                         .anyRequest().authenticated()
                 )
