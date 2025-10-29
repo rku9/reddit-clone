@@ -34,7 +34,10 @@ public class CommentService {
     private final CommentMapper commentMapper;
     private final AuthService authService;
 
-    @CacheEvict(value = {"commentsByPostCache", "commentsByUserCache", "commentCache", "userCache"}, allEntries = true)
+    // We can Remove Only One comment , Let's do that later
+    @CacheEvict(value = {"communityCache", "allCommunitiesCache", "searchCommunitiesCache",
+            "postCache", "postFilesCache", "communityPostsCache", "hotPostsCache", "newPostsCache", "userCache", "userViewCache"
+    }, allEntries = true)
     public Comment save(CommentDto givenComment) {
         Post post = postRepository.findById(givenComment.getPostId())
                 .orElseThrow(() -> new PostNotFoundException(
@@ -106,7 +109,9 @@ public class CommentService {
         return commentRepository.countByPost(post);
     }
 
-    @CacheEvict(value = {"commentsByPostCache", "commentsByUserCache", "commentCache", "userCache"}, allEntries = true)
+    @CacheEvict(value = {"communityCache", "allCommunitiesCache", "searchCommunitiesCache",
+            "postCache", "postFilesCache", "communityPostsCache", "hotPostsCache", "newPostsCache", "userCache", "userViewCache"
+    }, allEntries = true)
     public void deleteComment(Long id) {
         if (!commentRepository.existsById(id)) {
             throw new RedditCloneException("Comment not found with ID: " + id);
@@ -135,7 +140,9 @@ public class CommentService {
                 new RuntimeException("Comment not found!"));
     }
 
-    @CacheEvict(value = {"commentsByPostCache", "commentsByUserCache", "commentCache", "userCache"}, allEntries = true)
+    @CacheEvict(value = {"communityCache", "allCommunitiesCache", "searchCommunitiesCache",
+            "postCache", "postFilesCache", "communityPostsCache", "hotPostsCache", "newPostsCache", "userCache", "userViewCache"
+    }, allEntries = true)
     public Comment updateComment(Long id, CommentDto commentDto) {
         Comment comment = commentRepository.findById(id).
                 orElseThrow(()-> new RuntimeException("Comment not found"));

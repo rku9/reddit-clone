@@ -9,6 +9,7 @@ import com.reddit.clone.repository.UserRepository;
 import com.reddit.clone.service.auth.AuthService;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -84,9 +85,7 @@ public class UserService {
     // We have to this in the mappper , Modify Later
     @Cacheable(value = "userViewCache", key = "#username")
     public UserViewDto getUserView(String username) {
-        User user = userRepository.findByUsernameWithProfile(username)
-                .orElseThrow(() -> new RedditCloneException("User not found: " + username));
-
+        User user = findByUsername(username);
         return userMapper.mapToUserView(user);
     }
 
@@ -96,11 +95,18 @@ public class UserService {
                 .orElseThrow(() -> new UsernameNotFoundException("User not found"));
     }
 
+    @CacheEvict(value = {"userViewCache", "userCache"},  key = "#user.username")
     public User saveUser(User user) {
         return userRepository.save(user);
     }
 
 
+//    @Caching(evict = {
+//            @CacheEvict(value = "userViewCache", key = "#userToUnfollow != null ? #userToUnfollow.username : null"),
+//            @CacheEvict(value = "userViewCache", key = "#follower != null ? #follower.username : null"),
+//            @CacheEvict(value = "userCache", key = "#userToUnfollow != null ? #userToUnfollow.username : null"),
+//            @CacheEvict(value = "userCache", key = "#follower != null ? #follower.username : null")
+//    })
     @CacheEvict(value = {"userViewCache", "userCache"}, allEntries = true)
     public void followUser(User follower, User userToFollow) {
         if (follower.getId().equals(userToFollow.getId())) {
@@ -111,6 +117,12 @@ public class UserService {
         userRepository.save(userToFollow);
     }
 
+//    @Caching(evict = {
+//            @CacheEvict(value = "userViewCache", key = "#userToUnfollow != null ? #userToUnfollow.username : null"),
+//            @CacheEvict(value = "userViewCache", key = "#follower != null ? #follower.username : null"),
+//            @CacheEvict(value = "userCache", key = "#userToUnfollow != null ? #userToUnfollow.username : null"),
+//            @CacheEvict(value = "userCache", key = "#follower != null ? #follower.username : null")
+//    })
     @CacheEvict(value = {"userViewCache", "userCache"}, allEntries = true)
     public void unfollowUser(User follower, User userToUnfollow) {
         if (follower.getId().equals(userToUnfollow.getId())) {

@@ -32,7 +32,7 @@ public class VoteService {
     private final VoteMapper voteMapper;
     private final AuthService authService;
 
-    @CacheEvict(value = {"userVoteCache", "postCache", "postFilesCache", "communityPostsCache", "hotPostsCache", "newPostsCache", "userCache"}, allEntries = true)
+    @CacheEvict(value = {"postCache", "postFilesCache", "communityPostsCache", "hotPostsCache", "newPostsCache", "userCache", "userViewCache"}, allEntries = true)
     public void vote(VoteDto voteDto) {
         Post post = postRepository.findById(voteDto.getPostId())
                 .orElseThrow(() -> new PostNotFoundException(
@@ -88,7 +88,7 @@ public class VoteService {
 
 
     // There is some Issue here with the chache
-    @CacheEvict(value = {"postCache", "postFilesCache", "communityPostsCache", "hotPostsCache", "newPostsCache", "userCache"}, allEntries = true)
+    @CacheEvict(value = {"postCache", "postFilesCache", "communityPostsCache", "hotPostsCache", "newPostsCache", "userCache", "userViewCache"}, allEntries = true)
     private void updatePostVoteCount(Post post, VoteType voteType, boolean isRemoval) {
         int currentCount = post.getVoteCount();
 

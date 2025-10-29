@@ -31,7 +31,9 @@ public class CommunityService {
     private final AuthService authService;
     private final UserRepository userRepository;
 
-    @CacheEvict(value = {"communityCache", "allCommunitiesCache", "searchCommunitiesCache", "userCache"}, allEntries = true)
+    @CacheEvict(value = {"communityCache", "allCommunitiesCache", "searchCommunitiesCache",
+            "postCache", "postFilesCache", "communityPostsCache", "hotPostsCache", "newPostsCache", "userCache", "userViewCache"
+    }, allEntries = true)
     public CommunityDto save(CommunityDto communityDto) {
         if (communityRepository.existsByName(communityDto.getName())) {
             throw new RedditCloneException("Community with name " + communityDto.getName() + " already exists");
@@ -76,7 +78,9 @@ public class CommunityService {
         return communityMapper.mapEntityToDto(community);
     }
 
-    @CacheEvict(value = {"communityCache", "allCommunitiesCache", "searchCommunitiesCache", "userCache"}, allEntries = true)
+    @CacheEvict(value = {"communityCache", "allCommunitiesCache", "searchCommunitiesCache",
+            "postCache", "postFilesCache", "communityPostsCache", "hotPostsCache", "newPostsCache", "userCache", "userViewCache"
+    }, allEntries = true)
     public CommunityDto updateCommunity(Long id, CommunityDto communityDto) {
         Community community = communityRepository.findById(id)
                 .orElseThrow(() -> new CommunityNotFoundException("Community not found with ID: " + id));
@@ -88,7 +92,9 @@ public class CommunityService {
         return communityMapper.mapEntityToDto(updatedCommunity);
     }
 
-    @CacheEvict(value = {"communityCache", "allCommunitiesCache", "searchCommunitiesCache", "userCache"}, allEntries = true)
+    @CacheEvict(value = {"communityCache", "allCommunitiesCache", "searchCommunitiesCache",
+            "postCache", "postFilesCache", "communityPostsCache", "hotPostsCache", "newPostsCache", "userCache", "userViewCache"
+    }, allEntries = true)
     public void deleteCommunity(Long id) {
         if (!communityRepository.existsById(id)) {
             throw new CommunityNotFoundException("Community not found with ID: " + id);
@@ -108,6 +114,7 @@ public class CommunityService {
             return enrichWithUserInfo(dto, currentUser);
         });
     }
+
 
     public void joinCommunity(Long communityId, User user) {
         Community community = communityRepository.findById(communityId)
