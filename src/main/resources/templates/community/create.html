@@ -45,8 +45,8 @@
                             <label for="type" class="form-label">Community Type</label>
                             <select class="form-select" th:field="*{type}" id="type">
                                 <option value="PUBLIC">Public - Anyone can view and join</option>
-                                <option value="RESTRICTED">Restricted - Anyone can view, approved users can post</option>
-                                <option value="PRIVATE">Private - Only approved users can view and post</option>
+<!--                                <option value="RESTRICTED">Restricted - Anyone can view, approved users can post</option>-->
+<!--                                <option value="PRIVATE">Private - Only approved users can view and post</option>-->
                             </select>
                             <div th:if="${#fields.hasErrors('type')}" class="invalid-feedback"
                                  th:errors="*{type}"></div>

@@ -30,14 +30,15 @@
                             <div th:if="${#fields.hasErrors('communityName')}" class="invalid-feedback" th:errors="*{communityName}"></div>
                         </div>
                         <!-- Other fields unchanged -->
-                        <div class="mb-3">
+                        <div class="mb-3" style="display: none;">
                             <label for="postType" class="form-label">Post Type</label>
                             <select class="form-select" th:field="*{postType}" id="postType">
-                                <option value="TEXT">Text</option>
+                                <option value="TEXT" selected>Text</option>
                                 <option value="IMAGE">Image</option>
                                 <option value="LINK">Link</option>
                             </select>
                         </div>
+
                         <div class="mb-3">
                             <label for="content" class="form-label">Content</label>
                             <textarea class="form-control" th:field="*{content}" id="content" rows="5"></textarea>
