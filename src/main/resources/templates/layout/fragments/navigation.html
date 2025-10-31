@@ -110,13 +110,23 @@
                     </div>
 
                     <!-- Profile -->
-                    <!-- Message / Inbox Icon -->
-                    <a class="btn btn-outline-secondary position-relative" th:href="@{/messages/inbox}" title="Messages">
+                    <!-- Chat List Icon -->
+                    <a class="btn btn-outline-secondary position-relative" th:href="@{/chat/list}" title="My Chats">
                         <i class="bi bi-chat-dots fs-5"></i>
                         <!-- Notification Badge -->
                         <span th:if="${unreadCount > 0}"
                               class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
                               th:text="${unreadCount}">3</span>
+                    </a>
+
+                    <!-- Chat Room Icon -->
+                    <a class="btn btn-outline-secondary" th:href="@{/chat/room}" title="Public Chat Room">
+                        <i class="bi bi-people-fill fs-5"></i>
+                    </a>
+
+                    <!-- Message / Inbox Icon -->
+                    <a class="btn btn-outline-secondary" th:href="@{/messages/inbox}" title="Inbox">
+                        <i class="bi bi-envelope fs-5"></i>
                     </a>
 
                     <!-- User Profile Button -->

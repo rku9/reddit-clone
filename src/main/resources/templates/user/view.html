@@ -395,9 +395,11 @@
 
                     <!-- Action Buttons -->
                     <div class="d-grid gap-2">
-                        <a th:href="@{/messages/{userId}(userId=${userView.userId})}" class="btn btn-primary btn-sm d-flex align-items-center gap-1">
-                            <i class="bi bi-chat-dots"></i>
-                            <span class="d-none d-sm-inline">Start Chat</span>
+                        <a th:if="${!userView.isOwnProfile}" 
+                           th:href="@{/chat/private/{username}(username=${userView.username})}" 
+                           class="btn btn-primary btn-sm d-flex align-items-center justify-content-center gap-1">
+                            <i class="bi bi-chat-dots-fill"></i>
+                            <span>Start Chat</span>
                         </a>
                         <button class="btn btn-outline-secondary btn-sm">
                             <i class="bi bi-three-dots"></i> More Options
