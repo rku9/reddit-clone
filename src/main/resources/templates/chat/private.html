@@ -103,6 +103,17 @@
         .online-status.offline {
             background-color: #6c757d;
         }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
     </style>
 </head>
 
@@ -177,15 +188,24 @@
         });
 
         function connect() {
+            console.log('Connecting to WebSocket...');
             const socket = new SockJS('/ws');
             stompClient = Stomp.over(socket);
             
+            // Enable debug logging
+            stompClient.debug = function(str) {
+                console.log('STOMP: ' + str);
+            };
+            
             stompClient.connect({}, function(frame) {
-                console.log('Connected: ' + frame);
+                console.log('✅ Connected to WebSocket: ' + frame);
                 
                 // Subscribe to private channel
                 const privateChannel = '/user/' + currentUsername + '/queue/messages';
+                console.log('Subscribing to: ' + privateChannel);
+                
                 stompClient.subscribe(privateChannel, function(message) {
+                    console.log('📨 Message received:', message.body);
                     onMessageReceived(JSON.parse(message.body));
                 });
                 
@@ -195,12 +215,15 @@
                     showTypingIndicator(JSON.parse(message.body));
                 });
                 
-                console.log('Subscribed to: ' + privateChannel);
+                console.log('✅ Subscribed successfully');
+                onlineStatus.classList.remove('offline');
                 onlineStatus.classList.add('online');
             }, function(error) {
-                console.error('Connection error:', error);
+                console.error('❌ Connection error:', error);
+                onlineStatus.classList.remove('online');
                 onlineStatus.classList.add('offline');
                 // Retry connection after 5 seconds
+                console.log('Retrying connection in 5 seconds...');
                 setTimeout(connect, 5000);
             });
         }
@@ -218,15 +241,30 @@
                     type: 'CHAT'
                 };
                 
+                console.log('📤 Sending message:', chatMessage);
                 stompClient.send("/app/chat.sendPrivateMessage", {}, JSON.stringify(chatMessage));
                 
                 // Clear input and stop typing indicator
                 messageInput.value = '';
                 stopTyping();
+            } else {
+                console.error('Cannot send message. Connected:', stompClient?.connected, 'Content:', messageContent);
             }
         }
 
         function onMessageReceived(message) {
+            console.log('Processing received message:', message);
+            
+            // Only show messages that are part of this conversation
+            const isFromConversation = (message.senderUsername === recipientUsername && message.receiverUsername === currentUsername) ||
+                                       (message.senderUsername === currentUsername && message.receiverUsername === recipientUsername);
+            
+            if (!isFromConversation) {
+                console.log('⚠️ Message not for this conversation, ignoring. Expected:', recipientUsername, 'Got:', message.senderUsername, message.receiverUsername);
+                return;
+            }
+            
+            console.log('✅ Displaying message in chat');
             const messageElement = document.createElement('div');
             messageElement.classList.add('message-group');
             
@@ -234,7 +272,7 @@
             const messageClass = isSent ? 'sent' : 'received';
             
             messageElement.innerHTML = `
-                <div class="message ${messageClass}">
+                <div class="message ${messageClass}" style="animation: slideIn 0.3s ease-out;">
                     <div class="content">${escapeHtml(message.content)}</div>
                     <div class="timestamp">${new Date().toLocaleTimeString('en-US', {hour: '2-digit', minute: '2-digit'})}</div>
                 </div>
@@ -242,6 +280,15 @@
             
             messageArea.appendChild(messageElement);
             messageArea.scrollTop = messageArea.scrollHeight;
+            
+            // Play a subtle notification sound (optional)
+            if (!isSent) {
+                // Create a brief flash to indicate new message
+                document.title = '💬 New Message';
+                setTimeout(() => {
+                    document.title = 'Private Chat';
+                }, 2000);
+            }
         }
 
         function onTyping() {
